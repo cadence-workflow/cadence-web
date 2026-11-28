@@ -90,4 +90,19 @@ describe('WorkflowEventDetailsExecutionLink', () => {
       expect(linkElement).toHaveAttribute('href', '/');
     });
   });
+
+  it('should open link in new tab when opensInNewTab is true', () => {
+    render(<WorkflowEventDetailsExecutionLink {...props} opensInNewTab={true} />);
+
+    const linkElement = screen.getByRole('link');
+    expect(linkElement).toHaveAttribute('target', '_blank');
+    expect(linkElement).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('should not open link in new tab when opensInNewTab is not set', () => {
+    render(<WorkflowEventDetailsExecutionLink {...props} />);
+
+    const linkElement = screen.getByRole('link');
+    expect(linkElement).not.toHaveAttribute('target', '_blank');
+  });
 });

@@ -12,6 +12,7 @@ export default function WorkflowEventDetailsExecutionLink({
   workflowId,
   cluster,
   domain,
+  opensInNewTab,
 }: Props) {
   const linkText = runId || workflowId;
   if (!linkText) return null;
@@ -26,7 +27,11 @@ export default function WorkflowEventDetailsExecutionLink({
   }
 
   return (
-    <Link href={href} style={{ fontWeight: 'inherit' }}>
+    <Link
+      href={href}
+      style={{ fontWeight: 'inherit' }}
+      {...(opensInNewTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+    >
       {linkText}
     </Link>
   );
