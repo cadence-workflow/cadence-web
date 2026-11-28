@@ -116,6 +116,7 @@ export default function WorkflowHistoryEventGroup({
               status={status}
               statusText={eventsMetadata.at(-1)?.label}
               isLoading={showLoadingMoreEvents}
+              workflowCloseStatus={workflowCloseStatus}
             />
           </styled.StatusContainer>
           <div>{timeMs ? formatDate(timeMs) : null}</div>

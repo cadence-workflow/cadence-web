@@ -90,7 +90,10 @@ jest.mock<typeof WorkflowHistoryEventStatusBadge>(
   '../../workflow-history-event-status-badge/workflow-history-event-status-badge',
   () =>
     jest.fn((props) => (
-      <div data-testid="status-badge">
+      <div
+        data-testid="status-badge"
+        data-workflow-close-status={props.workflowCloseStatus ?? undefined}
+      >
         {props.isLoading ? (
           'Loading'
         ) : (
@@ -508,6 +511,18 @@ describe(WorkflowHistoryUngroupedEvent.name, () => {
     });
 
     expect(screen.queryByText('Summary')).not.toBeInTheDocument();
+  });
+
+  it('passes the workflow close status to the status badge', () => {
+    setup({
+      eventInfo: createMockEventInfo(),
+      workflowCloseStatus: 'WORKFLOW_EXECUTION_CLOSE_STATUS_COMPLETED',
+    });
+
+    expect(screen.getByTestId('status-badge')).toHaveAttribute(
+      'data-workflow-close-status',
+      'WORKFLOW_EXECUTION_CLOSE_STATUS_COMPLETED'
+    );
   });
 
   it('renders status badge with correct status', () => {

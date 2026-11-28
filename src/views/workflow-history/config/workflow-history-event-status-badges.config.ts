@@ -2,6 +2,7 @@ import {
   MdBlock,
   MdCheckCircleOutline,
   MdHourglassTop,
+  MdOutlinePending,
   MdReportGmailerrorred,
 } from 'react-icons/md';
 
@@ -39,5 +40,13 @@ const workflowHistoryEventStatusBadgesConfig = {
   WorkflowEventStatus,
   WorkflowHistoryEventStatusBadgeConfig
 >;
+
+// Static, neutral badge for ONGOING events after the workflow has closed,
+// so the badge no longer suggests that work is still progressing
+export const closedWorkflowOngoingStatusBadgeConfig = {
+  icon: MdOutlinePending,
+  hierarchy: 'secondary',
+  color: 'primary',
+} as const satisfies WorkflowHistoryEventStatusBadgeConfig;
 
 export default workflowHistoryEventStatusBadgesConfig;

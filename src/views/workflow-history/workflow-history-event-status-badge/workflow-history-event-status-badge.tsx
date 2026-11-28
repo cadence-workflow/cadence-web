@@ -1,7 +1,9 @@
 import { Badge } from 'baseui/badge';
 import { Skeleton } from 'baseui/skeleton';
 
-import workflowHistoryEventStatusBadgesConfig from '../config/workflow-history-event-status-badges.config';
+import workflowHistoryEventStatusBadgesConfig, {
+  closedWorkflowOngoingStatusBadgeConfig,
+} from '../config/workflow-history-event-status-badges.config';
 
 import {
   overrides,
@@ -13,6 +15,7 @@ export default function WorkflowHistoryEventStatusBadge({
   status,
   statusText,
   isLoading,
+  workflowCloseStatus,
 }: Props) {
   if (isLoading) {
     return (
@@ -25,11 +28,17 @@ export default function WorkflowHistoryEventStatusBadge({
     );
   }
 
+  const isWorkflowClosed =
+    Boolean(workflowCloseStatus) &&
+    workflowCloseStatus !== 'WORKFLOW_EXECUTION_CLOSE_STATUS_INVALID';
+
   const {
     icon: Icon,
     hierarchy,
     color,
-  } = workflowHistoryEventStatusBadgesConfig[status];
+  } = status === 'ONGOING' && isWorkflowClosed
+    ? closedWorkflowOngoingStatusBadgeConfig
+    : workflowHistoryEventStatusBadgesConfig[status];
 
   // TODO @adhitya.mamallan - once we update Baseweb to 16, use the new Tag here
   return (
