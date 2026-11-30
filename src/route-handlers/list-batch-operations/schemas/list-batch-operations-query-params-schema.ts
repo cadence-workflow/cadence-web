@@ -5,8 +5,6 @@ import { BatchOperationState } from '@/__generated__/proto-ts/uber/cadence/api/v
 const listBatchOperationsQueryParamsSchema = z.object({
   pageSize: z
     .string()
-    .optional()
-    .default('25')
     .transform((val) => parseInt(val, 10))
     .pipe(
       z.number().positive({ message: 'Page size must be a positive integer' })

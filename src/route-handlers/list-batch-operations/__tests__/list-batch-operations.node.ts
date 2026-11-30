@@ -64,8 +64,20 @@ describe(listBatchOperations.name, () => {
 
   it('returns a 400 for an unknown state', async () => {
     const { res, mockListBatchOperations } = await setup({
-      queryParams: { state: 'BATCH_OPERATION_STATE_INVALID' },
+      queryParams: { pageSize: '25', state: 'BATCH_OPERATION_STATE_INVALID' },
     });
+
+    expect(mockListBatchOperations).not.toHaveBeenCalled();
+    expect(res.status).toEqual(400);
+    expect(await res.json()).toEqual(
+      expect.objectContaining({
+        message: 'Invalid argument(s) for listing batch operations',
+      })
+    );
+  });
+
+  it('returns a 400 when the page size is missing', async () => {
+    const { res, mockListBatchOperations } = await setup({ queryParams: {} });
 
     expect(mockListBatchOperations).not.toHaveBeenCalled();
     expect(res.status).toEqual(400);
@@ -106,7 +118,7 @@ describe(listBatchOperations.name, () => {
 });
 
 async function setup({
-  queryParams,
+  queryParams = { pageSize: '25' },
   error,
 }: {
   queryParams?: Record<string, string>;
@@ -128,7 +140,7 @@ async function setup({
 
   const res = await listBatchOperations(
     new NextRequest(
-      `http://localhost/api/domains/mock-domain/mock-cluster/batch-operations?${queryString.stringify(queryParams ?? {})}`
+      `http://localhost/api/domains/mock-domain/mock-cluster/batch-operations?${queryString.stringify(queryParams)}`
     ),
     {
       params: { domain: 'mock-domain', cluster: 'mock-cluster' },
