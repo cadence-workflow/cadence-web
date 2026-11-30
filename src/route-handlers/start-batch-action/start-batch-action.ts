@@ -4,7 +4,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { getHTTPStatusCode, isGRPCError } from '@/utils/grpc/grpc-error';
 import logger, { type RouteHandlerErrorPayload } from '@/utils/logger';
 
-import transformStartBatchActionBodyToGrpcInput from './helpers/transform-start-batch-action-body-to-grpc-input';
+import buildBatchActionOperation from './helpers/build-batch-action-operation';
 import startBatchActionRequestBodySchema from './schemas/start-batch-action-request-body-schema';
 import {
   type Context,
@@ -17,7 +17,7 @@ export async function startBatchAction(
   requestParams: RequestParams,
   ctx: Context
 ) {
-  const requestBody = await request.json();
+  const requestBody = await request.json().catch(() => ({}));
   const { data, error } =
     startBatchActionRequestBodySchema.safeParse(requestBody);
 
@@ -36,14 +36,16 @@ export async function startBatchAction(
   try {
     // The route domain is the target domain the server checks write access on
     const response: StartBatchActionResponse =
-      await ctx.grpcClusterMethods.startBatchOperation(
-        transformStartBatchActionBodyToGrpcInput({
-          domain: params.domain,
-          batchId: data.batchId ?? crypto.randomUUID(),
-          identity: ctx.userInfo?.id,
-          body: data,
-        })
-      );
+      await ctx.grpcClusterMethods.startBatchOperation({
+        domain: params.domain,
+        batchId: data.batchId ?? crypto.randomUUID(),
+        query: data.query,
+        operation: buildBatchActionOperation(data),
+        reason: data.reason,
+        identity: ctx.userInfo?.id,
+        // Concurrency and page size are left unset so the server applies its defaults
+        limits: { rps: data.rps },
+      });
 
     return NextResponse.json(response);
   } catch (e) {

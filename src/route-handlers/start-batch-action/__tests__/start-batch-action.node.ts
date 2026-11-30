@@ -64,6 +64,20 @@ describe(startBatchAction.name, () => {
     );
   });
 
+  it('returns a 400 when the body is not valid JSON', async () => {
+    const { res, mockStartBatchOperation } = await setup({
+      rawBody: '{not json',
+    });
+
+    expect(mockStartBatchOperation).not.toHaveBeenCalled();
+    expect(res.status).toEqual(400);
+    expect(await res.json()).toEqual(
+      expect.objectContaining({
+        message: 'Invalid values provided for batch action start',
+      })
+    );
+  });
+
   it('returns a 400 when rps is out of range', async () => {
     const { res, mockStartBatchOperation } = await setup({
       requestBody: { ...VALID_BODY, rps: 0 },
@@ -98,9 +112,11 @@ describe(startBatchAction.name, () => {
 
 async function setup({
   requestBody,
+  rawBody,
   error,
 }: {
-  requestBody: Record<string, unknown>;
+  requestBody?: Record<string, unknown>;
+  rawBody?: string;
   error?: true;
 }) {
   const mockStartBatchOperation = jest
@@ -117,7 +133,7 @@ async function setup({
   const res = await startBatchAction(
     new NextRequest('http://localhost', {
       method: 'POST',
-      body: JSON.stringify(requestBody),
+      body: rawBody ?? JSON.stringify(requestBody),
     }),
     { params: { domain: 'mock-domain', cluster: 'mock-cluster' } },
     {
