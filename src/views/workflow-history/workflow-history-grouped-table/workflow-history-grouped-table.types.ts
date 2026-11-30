@@ -24,6 +24,7 @@ export type Props = {
   decodedPageUrlParams: WorkflowHistoryProps['params'];
   reachedEndOfAvailableHistory: boolean;
   workflowCloseStatus?: WorkflowExecutionCloseStatus | null;
+  isWorkflowRunning: boolean;
   workflowIsArchived: boolean;
   workflowCloseTimeMs?: number | null;
   selectedEventId?: string;

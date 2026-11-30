@@ -12,6 +12,7 @@ export type Props = {
   // Workflow state props
   workflowIsArchived: boolean;
   workflowCloseStatus: WorkflowExecutionCloseStatus | null | undefined;
+  isWorkflowRunning: boolean;
   loadingMoreEvents: boolean;
 
   // Expansion state

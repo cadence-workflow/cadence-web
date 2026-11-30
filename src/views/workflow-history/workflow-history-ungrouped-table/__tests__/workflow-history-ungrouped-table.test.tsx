@@ -248,6 +248,7 @@ function setup({
   resetToDecisionEventId = jest.fn(),
   onClickShowGroupInTimeline = jest.fn(),
   getIsDiagnosticsIssueExpanded = jest.fn(() => false),
+  isWorkflowRunning = true,
   toggleIsDiagnosticsIssueExpanded = jest.fn(),
 }: {
   ungroupedEventsInfo?: Array<UngroupedEventInfo>;
@@ -270,6 +271,7 @@ function setup({
   toggleIsEventExpanded?: (eventId: string) => void;
   resetToDecisionEventId?: (decisionEventId: string) => void;
   onClickShowGroupInTimeline?: (eventGroupId: string) => void;
+  isWorkflowRunning?: boolean;
   getIsDiagnosticsIssueExpanded?: (issueExpansionId: string) => boolean;
   toggleIsDiagnosticsIssueExpanded?: (issueExpansionId: string) => void;
 } = {}) {
@@ -292,6 +294,7 @@ function setup({
         resetToDecisionEventId={resetToDecisionEventId}
         workflowIsArchived={false}
         workflowCloseStatus={'WORKFLOW_EXECUTION_CLOSE_STATUS_INVALID'}
+        isWorkflowRunning={isWorkflowRunning}
         loadingMoreEvents={false}
         error={error}
         hasMoreEvents={hasMoreEvents}

@@ -20,6 +20,7 @@ export default function WorkflowHistoryUngroupedTable({
   resetToDecisionEventId,
   workflowIsArchived,
   workflowCloseStatus,
+  isWorkflowRunning,
   loadingMoreEvents,
   error,
   hasMoreEvents,
@@ -60,6 +61,7 @@ export default function WorkflowHistoryUngroupedTable({
             decodedPageUrlParams={decodedPageUrlParams}
             workflowIsArchived={workflowIsArchived}
             workflowCloseStatus={workflowCloseStatus}
+            isWorkflowRunning={isWorkflowRunning}
             loadingMoreEvents={loadingMoreEvents}
             isExpanded={getIsEventExpanded(eventInfo.id)}
             toggleIsExpanded={() => toggleIsEventExpanded(eventInfo.id)}

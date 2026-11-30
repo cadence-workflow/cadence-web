@@ -1,5 +1,6 @@
 import { Badge } from 'baseui/badge';
 import { Skeleton } from 'baseui/skeleton';
+import { MdOutlineCircle } from 'react-icons/md';
 
 import workflowHistoryEventStatusBadgesConfig from '../config/workflow-history-event-status-badges.config';
 
@@ -13,6 +14,7 @@ export default function WorkflowHistoryEventStatusBadge({
   status,
   statusText,
   isLoading,
+  isWorkflowClosed,
 }: Props) {
   if (isLoading) {
     return (
@@ -25,11 +27,17 @@ export default function WorkflowHistoryEventStatusBadge({
     );
   }
 
-  const {
+  let {
     icon: Icon,
     hierarchy,
     color,
   } = workflowHistoryEventStatusBadgesConfig[status];
+
+  if (isWorkflowClosed && status === 'ONGOING') {
+    Icon = MdOutlineCircle;
+    hierarchy = 'secondary';
+    color = 'primary';
+  }
 
   // TODO @adhitya.mamallan - once we update Baseweb to 16, use the new Tag here
   return (

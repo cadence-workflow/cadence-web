@@ -523,6 +523,7 @@ export default function WorkflowHistory({ params }: Props) {
             toggleIsEventExpanded={toggleIsItemExpanded}
             workflowIsArchived={workflowExecutionInfo?.isArchived || false}
             workflowCloseStatus={workflowExecutionInfo?.closeStatus}
+            isWorkflowRunning={isWorkflowRunning}
             loadingMoreEvents={false}
             error={error}
             hasMoreEvents={hasNextPage}
@@ -547,6 +548,7 @@ export default function WorkflowHistory({ params }: Props) {
             decodedPageUrlParams={decodedParams}
             reachedEndOfAvailableHistory={reachedEndOfAvailableHistory}
             workflowCloseStatus={workflowExecutionInfo?.closeStatus}
+            isWorkflowRunning={isWorkflowRunning}
             workflowIsArchived={workflowExecutionInfo?.isArchived || false}
             workflowCloseTimeMs={workflowCloseTimeMs}
             selectedEventId={

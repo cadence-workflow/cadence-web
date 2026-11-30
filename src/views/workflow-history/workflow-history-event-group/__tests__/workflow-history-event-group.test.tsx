@@ -634,6 +634,7 @@ function setup({
   selectedEventId = undefined,
   workflowCloseTimeMs = null,
   workflowCloseStatus = null,
+  isWorkflowRunning = true,
   workflowIsArchived = false,
   showLoadingMoreEvents = false,
   decodedPageUrlParams = {
@@ -696,6 +697,7 @@ function setup({
       selectedEventId={selectedEventId}
       workflowCloseTimeMs={workflowCloseTimeMs}
       workflowCloseStatus={workflowCloseStatus}
+      isWorkflowRunning={isWorkflowRunning}
       workflowIsArchived={workflowIsArchived}
       showLoadingMoreEvents={showLoadingMoreEvents}
       decodedPageUrlParams={decodedPageUrlParams}

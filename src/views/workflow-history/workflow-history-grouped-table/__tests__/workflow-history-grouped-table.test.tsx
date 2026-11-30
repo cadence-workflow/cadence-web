@@ -155,6 +155,7 @@ function setup({
   workflowCloseStatus = null,
   workflowIsArchived = false,
   workflowCloseTimeMs = null,
+  isWorkflowRunning = true,
   selectedEventId,
   getIsEventExpanded = jest.fn(() => false),
   toggleIsEventExpanded = jest.fn(),
@@ -180,6 +181,7 @@ function setup({
   workflowCloseStatus?: WorkflowExecutionCloseStatus | null;
   workflowIsArchived?: boolean;
   workflowCloseTimeMs?: number | null;
+  isWorkflowRunning?: boolean;
   selectedEventId?: string;
   getIsEventExpanded?: (eventId: string) => boolean;
   toggleIsEventExpanded?: (eventId: string) => void;
@@ -204,6 +206,7 @@ function setup({
         workflowCloseStatus={workflowCloseStatus}
         workflowIsArchived={workflowIsArchived}
         workflowCloseTimeMs={workflowCloseTimeMs}
+        isWorkflowRunning={isWorkflowRunning}
         selectedEventId={selectedEventId}
         getIsEventExpanded={getIsEventExpanded}
         toggleIsEventExpanded={toggleIsEventExpanded}

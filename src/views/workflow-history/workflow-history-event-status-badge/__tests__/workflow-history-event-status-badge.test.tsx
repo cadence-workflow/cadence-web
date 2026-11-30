@@ -9,6 +9,14 @@ import type {
   WorkflowHistoryEventStatusBadgeConfig,
 } from '../workflow-history-event-status-badge.types';
 
+jest.mock('react-icons/md', () => ({
+  MdOutlineCircle: ({ size }: { size?: number }) => (
+    <span data-testid="icon-static-circle" data-size={size}>
+      StaticCircle
+    </span>
+  ),
+}));
+
 jest.mock('baseui/badge', () => ({
   Badge: jest.fn(({ content, hierarchy, color }) => (
     <div data-testid="badge" data-hierarchy={hierarchy} data-color={color}>
@@ -150,6 +158,42 @@ describe(WorkflowHistoryEventStatusBadge.name, () => {
     expect(badge).toHaveAttribute('data-hierarchy', 'secondary');
     expect(badge).toHaveAttribute('data-color', 'primary');
     expect(screen.getByTestId('icon-waiting')).toBeInTheDocument();
+  });
+
+  it('renders static icon for ONGOING status when workflow is closed', () => {
+    setup({ status: 'ONGOING', statusText: 'Ongoing', isWorkflowClosed: true });
+
+    const badge = screen.getByTestId('badge');
+    expect(badge).toHaveAttribute('data-hierarchy', 'secondary');
+    expect(badge).toHaveAttribute('data-color', 'primary');
+    expect(screen.queryByTestId('icon-ongoing')).not.toBeInTheDocument();
+    expect(screen.getByTestId('icon-static-circle')).toBeInTheDocument();
+  });
+
+  it('renders animated icon for ONGOING status when workflow is not closed', () => {
+    setup({
+      status: 'ONGOING',
+      statusText: 'Ongoing',
+      isWorkflowClosed: false,
+    });
+
+    const badge = screen.getByTestId('badge');
+    expect(badge).toHaveAttribute('data-hierarchy', 'primary');
+    expect(badge).toHaveAttribute('data-color', 'accent');
+    expect(screen.getByTestId('icon-ongoing')).toBeInTheDocument();
+  });
+
+  it('does not change COMPLETED badge when workflow is closed', () => {
+    setup({
+      status: 'COMPLETED',
+      statusText: 'Completed',
+      isWorkflowClosed: true,
+    });
+
+    const badge = screen.getByTestId('badge');
+    expect(badge).toHaveAttribute('data-hierarchy', 'secondary');
+    expect(badge).toHaveAttribute('data-color', 'positive');
+    expect(screen.getByTestId('icon-completed')).toBeInTheDocument();
   });
 });
 

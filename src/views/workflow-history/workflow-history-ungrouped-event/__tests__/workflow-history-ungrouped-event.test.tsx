@@ -579,6 +579,7 @@ function setup({
   },
   workflowIsArchived = false,
   workflowCloseStatus = 'WORKFLOW_EXECUTION_CLOSE_STATUS_INVALID',
+  isWorkflowRunning = true,
   loadingMoreEvents = false,
   isExpanded = false,
   toggleIsExpanded = jest.fn(),
@@ -645,6 +646,7 @@ function setup({
       workflowCloseStatus={
         workflowCloseStatus ?? 'WORKFLOW_EXECUTION_CLOSE_STATUS_INVALID'
       }
+      isWorkflowRunning={isWorkflowRunning}
       loadingMoreEvents={loadingMoreEvents ?? false}
       isExpanded={isExpanded}
       toggleIsExpanded={mockToggleIsExpanded}
