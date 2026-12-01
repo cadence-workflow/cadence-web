@@ -2,9 +2,11 @@
 import React from 'react';
 
 import queryString from 'query-string';
+import { MdOpenInNew } from 'react-icons/md';
 
 import Link from '@/components/link/link';
 
+import { styled } from './workflow-event-details-execution-link.styles';
 import { type Props } from './workflow-event-details-execution-link.types';
 
 export default function WorkflowEventDetailsExecutionLink({
@@ -26,12 +28,27 @@ export default function WorkflowEventDetailsExecutionLink({
         `/domains/${encodeURIComponent(domain)}/${encodeURIComponent(cluster)}/workflows?${queryString.stringify({ search: workflowId, workflowId })}`;
   }
 
+  const shouldOpenInNewTab = opensInNewTab && Boolean(href) && Boolean(runId);
+
+  if (shouldOpenInNewTab) {
+    return (
+      <Link
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{ fontWeight: 'inherit' }}
+      >
+        {linkText}
+        <styled.NewTabIcon aria-hidden="true">
+          <MdOpenInNew />
+        </styled.NewTabIcon>
+        <styled.VisuallyHidden> (opens in a new tab)</styled.VisuallyHidden>
+      </Link>
+    );
+  }
+
   return (
-    <Link
-      href={href}
-      style={{ fontWeight: 'inherit' }}
-      {...(opensInNewTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-    >
+    <Link href={href} style={{ fontWeight: 'inherit' }}>
       {linkText}
     </Link>
   );

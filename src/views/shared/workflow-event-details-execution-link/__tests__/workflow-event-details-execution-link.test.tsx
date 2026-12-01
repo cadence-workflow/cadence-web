@@ -92,11 +92,14 @@ describe('WorkflowEventDetailsExecutionLink', () => {
   });
 
   it('should open link in new tab when opensInNewTab is true', () => {
-    render(<WorkflowEventDetailsExecutionLink {...props} opensInNewTab={true} />);
+    render(
+      <WorkflowEventDetailsExecutionLink {...props} opensInNewTab={true} />
+    );
 
     const linkElement = screen.getByRole('link');
     expect(linkElement).toHaveAttribute('target', '_blank');
     expect(linkElement).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(linkElement).toHaveAccessibleName(/opens in a new tab/);
   });
 
   it('should not open link in new tab when opensInNewTab is not set', () => {
@@ -104,5 +107,55 @@ describe('WorkflowEventDetailsExecutionLink', () => {
 
     const linkElement = screen.getByRole('link');
     expect(linkElement).not.toHaveAttribute('target', '_blank');
+  });
+
+  it('should not open in new tab for search links even when opensInNewTab is true', () => {
+    render(
+      <WorkflowEventDetailsExecutionLink
+        domain={props.domain}
+        cluster={props.cluster}
+        workflowId={props.workflowId}
+        runId=""
+        opensInNewTab={true}
+      />
+    );
+
+    const linkElement = screen.getByRole('link');
+    expect(linkElement).not.toHaveAttribute('target', '_blank');
+    expect(linkElement).not.toHaveAccessibleName(/opens in a new tab/);
+  });
+
+  it('should not open in new tab for disabled links even when opensInNewTab is true', () => {
+    render(
+      <WorkflowEventDetailsExecutionLink
+        domain=""
+        cluster=""
+        workflowId={props.workflowId}
+        runId={props.runId}
+        opensInNewTab={true}
+      />
+    );
+
+    const linkElement = screen.getByRole('link');
+    expect(linkElement).not.toHaveAttribute('target', '_blank');
+  });
+
+  it('should encode special characters in workflow run link with opensInNewTab', () => {
+    render(
+      <WorkflowEventDetailsExecutionLink
+        domain="test domain"
+        cluster="test/cluster"
+        workflowId="wf:special"
+        runId="run/special"
+        opensInNewTab={true}
+      />
+    );
+
+    const linkElement = screen.getByRole('link');
+    expect(linkElement).toHaveAttribute('target', '_blank');
+    expect(linkElement).toHaveAttribute(
+      'href',
+      `/domains/${encodeURIComponent('test domain')}/${encodeURIComponent('test/cluster')}/workflows/${encodeURIComponent('wf:special')}/${encodeURIComponent('run/special')}`
+    );
   });
 });
