@@ -1,7 +1,7 @@
 import { type QueryClientConfig } from '@tanstack/react-query';
 import { HttpResponse } from 'msw';
 
-import { act, renderHook, waitFor } from '@/test-utils/rtl';
+import { act, fireEvent, renderHook, waitFor } from '@/test-utils/rtl';
 
 import {
   WORKFLOW_HOME_QUERY_MAX_RETRIES,
@@ -62,7 +62,8 @@ describe(useWorkflowHomeQuery.name, () => {
       queryClientConfig: FOCUS_QUERY_CLIENT_CONFIG,
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    act(() => focusWindow());
+    // Fired by the browser when the user returns to the tab
+    fireEvent(window, new Event('visibilitychange'));
     await waitFor(() => expect(getCalls()).toBe(2));
   });
 
@@ -74,7 +75,7 @@ describe(useWorkflowHomeQuery.name, () => {
       queryClientConfig: FOCUS_QUERY_CLIENT_CONFIG,
     });
     await waitFor(() => expect(result.current.isError).toBe(true));
-    act(() => focusWindow());
+    fireEvent(window, new Event('visibilitychange'));
     await act(() => jest.advanceTimersByTimeAsync(100));
     expect(getCalls()).toBe(1);
   });
@@ -93,7 +94,7 @@ describe(useWorkflowHomeQuery.name, () => {
     );
     await waitFor(() => expect(result.current.isError).toBe(true));
     const callsBeforeFocus = getCalls();
-    act(() => focusWindow());
+    fireEvent(window, new Event('visibilitychange'));
     await act(() => jest.advanceTimersByTimeAsync(100));
     expect(getCalls()).toBe(callsBeforeFocus + 1);
   });
@@ -103,10 +104,6 @@ describe(useWorkflowHomeQuery.name, () => {
 const FOCUS_QUERY_CLIENT_CONFIG = {
   defaultOptions: { queries: { staleTime: 0, retry: false } },
 };
-
-function focusWindow() {
-  window.dispatchEvent(new Event('visibilitychange'));
-}
 
 function setup({
   enabled,
