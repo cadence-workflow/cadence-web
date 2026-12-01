@@ -24,9 +24,12 @@ describe(WorkflowHomeEmpty.name, () => {
     ).toBeInTheDocument();
   });
 
-  it('links to the Markdoc guide', () => {
+  it('links to the Cadence workflow home page guide', () => {
     setup();
-    expect(screen.getByText('Markdoc guide')).toHaveAttribute('href', '/docs');
+    expect(screen.getByText('Guide - cadenceworkflow.io')).toHaveAttribute(
+      'href',
+      'https://cadenceworkflow.io/docs/concepts/workflow-home-page/'
+    );
   });
 });
 
