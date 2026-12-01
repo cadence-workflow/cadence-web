@@ -12,6 +12,11 @@ import useWorkflowHomeQuery from '../use-workflow-home-query';
 
 const params = { domain: 'd', cluster: 'c', workflowId: 'w', runId: 'r' };
 
+// The shared test client uses staleTime: Infinity, so queries never go stale
+const FOCUS_QUERY_CLIENT_CONFIG = {
+  defaultOptions: { queries: { staleTime: 0, retry: false } },
+};
+
 describe(useWorkflowHomeQuery.name, () => {
   afterEach(() => jest.useRealTimers());
 
@@ -99,11 +104,6 @@ describe(useWorkflowHomeQuery.name, () => {
     expect(getCalls()).toBe(callsBeforeFocus + 1);
   });
 });
-
-// The shared test client uses staleTime: Infinity, so queries never go stale
-const FOCUS_QUERY_CLIENT_CONFIG = {
-  defaultOptions: { queries: { staleTime: 0, retry: false } },
-};
 
 function setup({
   enabled,
