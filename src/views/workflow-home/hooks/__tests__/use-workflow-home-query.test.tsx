@@ -1,3 +1,4 @@
+import { type QueryClientConfig } from '@tanstack/react-query';
 import { HttpResponse } from 'msw';
 
 import { act, renderHook, waitFor } from '@/test-utils/rtl';
@@ -54,19 +55,73 @@ describe(useWorkflowHomeQuery.name, () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(getCalls()).toBe(1);
   });
+
+  it('refetches on window focus after a success', async () => {
+    const { result, getCalls } = setup({
+      enabled: true,
+      queryClientConfig: FOCUS_QUERY_CLIENT_CONFIG,
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    act(() => focusWindow());
+    await waitFor(() => expect(getCalls()).toBe(2));
+  });
+
+  it('does not refetch on window focus when the worker has no handler', async () => {
+    jest.useFakeTimers();
+    const { result, getCalls } = setup({
+      enabled: true,
+      error: 'missing-handler',
+      queryClientConfig: FOCUS_QUERY_CLIENT_CONFIG,
+    });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    act(() => focusWindow());
+    await act(() => jest.advanceTimersByTimeAsync(100));
+    expect(getCalls()).toBe(1);
+  });
+
+  it('refetches on window focus after another error', async () => {
+    jest.useFakeTimers();
+    const { result, getCalls } = setup({
+      enabled: true,
+      error: 'other',
+      queryClientConfig: FOCUS_QUERY_CLIENT_CONFIG,
+    });
+    await act(() =>
+      jest.advanceTimersByTimeAsync(
+        WORKFLOW_HOME_QUERY_RETRY_DELAY_MS * WORKFLOW_HOME_QUERY_MAX_RETRIES
+      )
+    );
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    const callsBeforeFocus = getCalls();
+    act(() => focusWindow());
+    await act(() => jest.advanceTimersByTimeAsync(100));
+    expect(getCalls()).toBe(callsBeforeFocus + 1);
+  });
 });
+
+// The shared test client uses staleTime: Infinity, so queries never go stale
+const FOCUS_QUERY_CLIENT_CONFIG = {
+  defaultOptions: { queries: { staleTime: 0, retry: false } },
+};
+
+function focusWindow() {
+  window.dispatchEvent(new Event('visibilitychange'));
+}
 
 function setup({
   enabled,
   error,
+  queryClientConfig,
 }: {
   enabled: boolean;
   error?: 'other' | 'missing-handler';
+  queryClientConfig?: QueryClientConfig;
 }) {
   let calls = 0;
   const { result } = renderHook(
     () => useWorkflowHomeQuery(params, { enabled }),
     {
+      queryClientConfig,
       endpointsMocks: [
         {
           path: `/api/domains/:domain/:cluster/workflows/:workflowId/:runId/query/${WORKFLOW_HOME_QUERY_NAME}`,
