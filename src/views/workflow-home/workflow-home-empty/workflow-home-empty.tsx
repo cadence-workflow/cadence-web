@@ -9,18 +9,12 @@ import {
   WORKFLOW_HOME_MESSAGES,
 } from '../workflow-home.constants';
 
-import { styled } from './workflow-home-empty.styles';
-
 export default function WorkflowHomeEmpty() {
   return (
     <ErrorPanel
       omitLogging
       message={WORKFLOW_HOME_MESSAGES.empty}
-      description={
-        <styled.Description>
-          <span>{WORKFLOW_HOME_EMPTY_DESCRIPTION}</span>
-        </styled.Description>
-      }
+      description={WORKFLOW_HOME_EMPTY_DESCRIPTION}
       actions={[
         {
           kind: 'link-external',
