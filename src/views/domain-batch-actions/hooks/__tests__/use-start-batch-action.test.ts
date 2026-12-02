@@ -1,10 +1,15 @@
 import { QueryClient } from '@tanstack/react-query';
-import { HttpResponse } from 'msw';
+import { HttpResponse, type HttpResponseResolver } from 'msw';
 
 import { act, renderHook, waitFor } from '@/test-utils/rtl';
 
+import useConfigValue from '@/hooks/use-config-value/use-config-value';
+
 import useStartBatchAction from '../use-start-batch-action';
 import { type BuildBatchActionPayloadParams } from '../use-start-batch-action.types';
+
+jest.mock('@/hooks/use-config-value/use-config-value');
+const mockUseConfigValue = jest.mocked(useConfigValue);
 
 describe(useStartBatchAction.name, () => {
   it('posts to the cadence-batcher start route with the wrapped BatchParams payload', async () => {
@@ -48,6 +53,133 @@ describe(useStartBatchAction.name, () => {
       workflowId: 'wf-1',
       runId: 'run-1',
     });
+  });
+
+  it('starts the batch through the BatchAPI and reads its run ID when it is enabled', async () => {
+    const { result, getLatestRequest, getDescribeUrls } = setup({
+      isBatchApiEnabled: true,
+    });
+
+    result.current.mutate({
+      domain: 'cadence-samples',
+      query: 'WorkflowType="foo"',
+      reason: 'cleanup',
+      rps: 50,
+      batchType: 'terminate',
+    });
+
+    await waitFor(() => {
+      expect(result.current.isSuccess).toBe(true);
+    });
+
+    const req = getLatestRequest();
+    expect(req.url).toBe(
+      '/api/domains/cadence-samples/cluster0/batch-operations'
+    );
+    expect(req.body).toEqual({
+      batchType: 'terminate',
+      query: 'WorkflowType="foo"',
+      reason: 'cleanup',
+      rps: 50,
+    });
+    expect(getDescribeUrls()).toEqual([
+      '/api/domains/cadence-batcher/cluster0/workflows/cadence-sys-batch-operation%3Acadence-samples%3Abatch-1',
+    ]);
+    expect(result.current.data).toEqual({
+      workflowId: 'cadence-sys-batch-operation:cadence-samples:batch-1',
+      runId: 'run-1',
+    });
+  });
+
+  it('sends the signal params through the BatchAPI for a signal batch', async () => {
+    const { result, getLatestRequest } = setup({ isBatchApiEnabled: true });
+
+    result.current.mutate({
+      domain: 'cadence-samples',
+      query: 'WorkflowType="foo"',
+      reason: 'notify',
+      rps: 50,
+      batchType: 'signal',
+      signalParams: { signalName: 'approve', signalInput: '"yes"' },
+    });
+
+    await waitFor(() => {
+      expect(result.current.isSuccess).toBe(true);
+    });
+
+    expect(getLatestRequest().body).toEqual({
+      batchType: 'signal',
+      query: 'WorkflowType="foo"',
+      reason: 'notify',
+      rps: 50,
+      signalParams: { signalName: 'approve', signalInput: '"yes"' },
+    });
+  });
+
+  it('retries reading the run ID when the batch is not visible yet', async () => {
+    const { result, getDescribeUrls } = setup({
+      isBatchApiEnabled: true,
+      failedDescribeCalls: 1,
+    });
+
+    result.current.mutate({
+      domain: 'cadence-samples',
+      query: 'WorkflowType="foo"',
+      reason: 'cleanup',
+      rps: 50,
+      batchType: 'terminate',
+    });
+
+    await waitFor(() => {
+      expect(result.current.isSuccess).toBe(true);
+    });
+
+    expect(getDescribeUrls()).toHaveLength(2);
+    expect(result.current.data?.runId).toBe('run-1');
+  });
+
+  it('fails with a clear message when the run ID cannot be read', async () => {
+    const { result, getDescribeUrls } = setup({
+      isBatchApiEnabled: true,
+      failedDescribeCalls: 3,
+    });
+
+    result.current.mutate({
+      domain: 'cadence-samples',
+      query: 'WorkflowType="foo"',
+      reason: 'cleanup',
+      rps: 50,
+      batchType: 'terminate',
+    });
+
+    await waitFor(() => {
+      expect(result.current.isError).toBe(true);
+    });
+
+    expect(getDescribeUrls()).toHaveLength(3);
+    expect(result.current.error?.message).toBe(
+      'Batch action started, but its details could not be loaded. Check the batch history.'
+    );
+  });
+
+  it('starts the batcher workflow directly when the BatchAPI is not enabled', async () => {
+    const { result, getLatestRequest } = setup({ isBatchApiEnabled: false });
+
+    result.current.mutate({
+      domain: 'cadence-samples',
+      query: 'WorkflowType="foo"',
+      reason: 'cleanup',
+      rps: 50,
+      batchType: 'terminate',
+    });
+
+    await waitFor(() => {
+      expect(result.current.isSuccess).toBe(true);
+    });
+
+    expect(getLatestRequest().url).toBe(
+      '/api/domains/cadence-batcher/cluster0/workflows/start'
+    );
   });
 
   it('surfaces errors from the start route', async () => {
@@ -102,8 +234,39 @@ describe(useStartBatchAction.name, () => {
   });
 });
 
-function setup({ error = false }: { error?: boolean } = {}) {
+function setup({
+  error = false,
+  isBatchApiEnabled = false,
+  failedDescribeCalls = 0,
+}: {
+  error?: boolean;
+  isBatchApiEnabled?: boolean;
+  failedDescribeCalls?: number;
+} = {}) {
+  mockUseConfigValue.mockReturnValue({
+    data: isBatchApiEnabled,
+  } as ReturnType<typeof useConfigValue>);
+
   let latestRequest: { url: string; body: unknown } = { url: '', body: null };
+  const describeUrls: Array<string> = [];
+
+  const startResolver: HttpResponseResolver = async ({ request }) => {
+    const text = await request.text();
+    latestRequest = {
+      url: new URL(request.url).pathname,
+      body: text ? JSON.parse(text) : null,
+    };
+
+    if (error) {
+      return HttpResponse.json({ message: 'Failed to start' }, { status: 500 });
+    }
+
+    return HttpResponse.json(
+      isBatchApiEnabled
+        ? { batchId: 'batch-1' }
+        : { workflowId: 'wf-1', runId: 'run-1' }
+    );
+  };
 
   const utils = renderHook(() => useStartBatchAction({ cluster: 'cluster0' }), {
     endpointsMocks: [
@@ -111,25 +274,45 @@ function setup({ error = false }: { error?: boolean } = {}) {
         path: '/api/domains/:domain/:cluster/workflows/start',
         httpMethod: 'POST',
         mockOnce: false,
-        httpResolver: async ({ request }) => {
-          const text = await request.text();
-          latestRequest = {
-            url: new URL(request.url).pathname,
-            body: text ? JSON.parse(text) : null,
-          };
+        httpResolver: startResolver,
+      },
+      {
+        path: '/api/domains/:domain/:cluster/batch-operations',
+        httpMethod: 'POST',
+        mockOnce: false,
+        httpResolver: startResolver,
+      },
+      {
+        path: '/api/domains/:domain/:cluster/workflows/:workflowId',
+        httpMethod: 'GET',
+        mockOnce: false,
+        httpResolver: ({ request }) => {
+          describeUrls.push(new URL(request.url).pathname);
 
-          if (error) {
+          if (describeUrls.length <= failedDescribeCalls) {
             return HttpResponse.json(
-              { message: 'Failed to start' },
-              { status: 500 }
+              { message: 'Workflow not found' },
+              { status: 404 }
             );
           }
 
-          return HttpResponse.json({ workflowId: 'wf-1', runId: 'run-1' });
+          return HttpResponse.json({
+            workflowExecutionInfo: {
+              workflowExecution: {
+                workflowId:
+                  'cadence-sys-batch-operation:cadence-samples:batch-1',
+                runId: 'run-1',
+              },
+            },
+          });
         },
       },
     ],
   });
 
-  return { ...utils, getLatestRequest: () => latestRequest };
+  return {
+    ...utils,
+    getLatestRequest: () => latestRequest,
+    getDescribeUrls: () => describeUrls,
+  };
 }

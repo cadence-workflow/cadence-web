@@ -14,6 +14,20 @@ export type BuildBatchActionPayloadParams = {
   signalParams?: SignalWorkflowSubmissionData;
 };
 
+export type StartBatchOperationParams = BuildBatchActionPayloadParams & {
+  cluster: string;
+};
+
+export type StartBatchOperationResponse = {
+  batchId: string;
+};
+
+export type GetBatchOperationWorkflowRunParams = {
+  domain: string;
+  cluster: string;
+  batchId: string;
+};
+
 export type BatchActionPayload = {
   DomainName: string;
   Query: string;

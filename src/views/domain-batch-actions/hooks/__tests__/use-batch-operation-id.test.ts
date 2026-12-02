@@ -1,0 +1,84 @@
+import { renderHook } from '@/test-utils/rtl';
+
+import useConfigValue from '@/hooks/use-config-value/use-config-value';
+
+import useBatchOperationId from '../use-batch-operation-id';
+
+jest.mock('@/hooks/use-config-value/use-config-value');
+const mockUseConfigValue = jest.mocked(useConfigValue);
+
+describe(useBatchOperationId.name, () => {
+  it('returns the batch id of a batch started through the BatchAPI', () => {
+    const { result } = setup({
+      workflowId: 'cadence-sys-batch-operation:mock-domain:batch-1',
+    });
+
+    expect(result.current).toBe('batch-1');
+  });
+
+  it('keeps colons that are part of the batch id', () => {
+    const { result } = setup({
+      workflowId: 'cadence-sys-batch-operation:mock-domain:batch:1',
+    });
+
+    expect(result.current).toBe('batch:1');
+  });
+
+  it('returns undefined when the BatchAPI is not enabled', () => {
+    const { result } = setup({
+      isBatchApiEnabled: false,
+      workflowId: 'cadence-sys-batch-operation:mock-domain:batch-1',
+    });
+
+    expect(result.current).toBeUndefined();
+  });
+
+  it('returns undefined while the config is loading', () => {
+    const { result } = setup({
+      isConfigLoading: true,
+      workflowId: 'cadence-sys-batch-operation:mock-domain:batch-1',
+    });
+
+    expect(result.current).toBeUndefined();
+  });
+
+  it('returns undefined for a batch started before the BatchAPI', () => {
+    const { result } = setup({ workflowId: 'f3b1c9d2-mock-workflow-id' });
+
+    expect(result.current).toBeUndefined();
+  });
+
+  it('returns undefined for a batch of another domain', () => {
+    const { result } = setup({
+      workflowId: 'cadence-sys-batch-operation:other-domain:batch-1',
+    });
+
+    expect(result.current).toBeUndefined();
+  });
+
+  it('returns undefined when the workflow id has no batch id', () => {
+    const { result } = setup({
+      workflowId: 'cadence-sys-batch-operation:mock-domain:',
+    });
+
+    expect(result.current).toBeUndefined();
+  });
+});
+
+function setup({
+  workflowId,
+  isBatchApiEnabled = true,
+  isConfigLoading = false,
+}: {
+  workflowId: string;
+  isBatchApiEnabled?: boolean;
+  isConfigLoading?: boolean;
+}) {
+  mockUseConfigValue.mockReturnValue({
+    data: isConfigLoading ? undefined : isBatchApiEnabled,
+  } as ReturnType<typeof useConfigValue>);
+
+  return renderHook(() =>
+    useBatchOperationId({ domain: 'mock-domain', workflowId })
+  );
+}

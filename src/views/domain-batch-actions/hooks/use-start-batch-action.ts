@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import useConfigValue from '@/hooks/use-config-value/use-config-value';
 import {
   BATCH_ACTION_BATCHER_DOMAIN,
   BATCH_ACTION_DOMAIN_SEARCH_ATTRIBUTE,
@@ -18,6 +19,8 @@ import {
   BATCH_ACTION_TASK_LIST,
 } from '../domain-batch-actions.constants';
 import buildBatchActionPayload from '../helpers/build-batch-action-payload';
+import getBatchOperationWorkflowRun from '../helpers/get-batch-operation-workflow-run';
+import startBatchOperation from '../helpers/start-batch-operation';
 
 import {
   type BuildBatchActionPayloadParams,
@@ -29,6 +32,9 @@ export default function useStartBatchAction({
   cluster,
 }: UseStartBatchActionParams) {
   const queryClient = useQueryClient();
+  const { data: isBatchApiEnabled } = useConfigValue(
+    'BATCH_OPERATIONS_API_ENABLED'
+  );
 
   // Track the deferred-invalidation timer so it is cleared on unmount and never
   // fires against a torn-down view (prevents cross-test bleed in tests).
@@ -42,7 +48,16 @@ export default function useStartBatchAction({
     RequestError,
     BuildBatchActionPayloadParams
   >({
-    mutationFn: (input) => {
+    mutationFn: async (input) => {
+      if (isBatchApiEnabled) {
+        const { batchId } = await startBatchOperation({ ...input, cluster });
+        return getBatchOperationWorkflowRun({
+          domain: input.domain,
+          cluster,
+          batchId,
+        });
+      }
+
       const batchParams = buildBatchActionPayload(input);
       return request(
         `/api/domains/${encodeURIComponent(BATCH_ACTION_BATCHER_DOMAIN)}/${encodeURIComponent(cluster)}/workflows/start`,

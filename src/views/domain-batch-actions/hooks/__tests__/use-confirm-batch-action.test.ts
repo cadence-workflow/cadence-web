@@ -3,8 +3,12 @@ import { HttpResponse } from 'msw';
 
 import { act, renderHook, waitFor } from '@/test-utils/rtl';
 
+import useConfigValue from '@/hooks/use-config-value/use-config-value';
+
 import { overrides } from '../../domain-batch-actions.styles';
 import useConfirmBatchAction from '../use-confirm-batch-action';
+
+jest.mock('@/hooks/use-config-value/use-config-value');
 
 const mockEnqueue = jest.fn();
 const mockDequeue = jest.fn();
@@ -27,6 +31,9 @@ jest.mock('next/navigation', () => ({
 describe(useConfirmBatchAction.name, () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    jest
+      .mocked(useConfigValue)
+      .mockReturnValue({ data: false } as ReturnType<typeof useConfigValue>);
   });
 
   it('starts the batch action, calls onSuccess, redirects, and shows a success snackbar', async () => {

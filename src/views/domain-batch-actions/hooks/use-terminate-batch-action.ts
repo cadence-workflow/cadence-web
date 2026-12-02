@@ -10,21 +10,27 @@ import { BATCH_ACTION_BATCHER_DOMAIN } from '@/route-handlers/list-batch-actions
 import request from '@/utils/request';
 import { type RequestError } from '@/utils/request/request-error';
 
-import { BATCH_ACTION_LIST_INVALIDATE_TIMEOUT_MS } from '../domain-batch-actions.constants';
+import {
+  BATCH_ACTION_LIST_INVALIDATE_TIMEOUT_MS,
+  BATCH_ACTION_STOP_REASON,
+} from '../domain-batch-actions.constants';
 import { overrides } from '../domain-batch-actions.styles';
 
+import useBatchOperationId from './use-batch-operation-id';
 import {
   type UseTerminateBatchActionParams,
   type UseTerminateBatchActionResult,
 } from './use-terminate-batch-action.types';
 
 export default function useTerminateBatchAction({
+  domain,
   cluster,
   workflowId,
   onSuccess,
 }: UseTerminateBatchActionParams): UseTerminateBatchActionResult {
   const { enqueue, dequeue } = useSnackbar();
   const queryClient = useQueryClient();
+  const batchId = useBatchOperationId({ domain, workflowId });
   // Keep the loading state up through the post-success invalidate delay so the
   // button doesn't flip back to idle before the list refreshes.
   const [isSettling, setIsSettling] = useState(false);
@@ -35,17 +41,30 @@ export default function useTerminateBatchAction({
   useEffect(() => () => clearTimeout(settleTimer.current), []);
 
   const { mutate, isPending } = useMutation<unknown, RequestError, string>({
-    mutationFn: (runId: string) =>
+    mutationFn: (runId: string) => {
+      if (batchId) {
+        return request(
+          `/api/domains/${encodeURIComponent(domain)}/${encodeURIComponent(
+            cluster
+          )}/batch-operations/${encodeURIComponent(batchId)}/stop`,
+          {
+            method: 'POST',
+            body: JSON.stringify({ reason: BATCH_ACTION_STOP_REASON }),
+          }
+        );
+      }
+
       // The batcher workflow lives in the batcher domain, not the user's
       // domain, so we terminate it directly there.
-      request(
+      return request(
         `/api/domains/${encodeURIComponent(
           BATCH_ACTION_BATCHER_DOMAIN
         )}/${encodeURIComponent(cluster)}/workflows/${encodeURIComponent(
           workflowId
         )}/${encodeURIComponent(runId)}/terminate`,
         { method: 'POST', body: JSON.stringify({}) }
-      ),
+      );
+    },
     onSuccess: () => {
       onSuccess?.();
       enqueue(
