@@ -12,9 +12,14 @@ export default function WorkflowEventDetailsExecutionLink({
   workflowId,
   cluster,
   domain,
+  openInNewTab,
 }: Props) {
   const linkText = runId || workflowId;
   if (!linkText) return null;
+
+  // Only an execution link (workflow id and run id) opens in a new tab; the
+  // workflow-id-only link is a search that keeps the current page.
+  const opensInNewTab = Boolean(openInNewTab) && Boolean(runId);
 
   let href = '';
   if (domain && cluster && workflowId) {
@@ -26,7 +31,17 @@ export default function WorkflowEventDetailsExecutionLink({
   }
 
   return (
-    <Link href={href} style={{ fontWeight: 'inherit' }}>
+    <Link
+      href={href}
+      style={{ fontWeight: 'inherit' }}
+      {...(opensInNewTab
+        ? {
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            'aria-label': `${linkText} (opens in a new tab)`,
+          }
+        : {})}
+    >
       {linkText}
     </Link>
   );

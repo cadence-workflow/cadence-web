@@ -76,6 +76,47 @@ describe('WorkflowEventDetailsExecutionLink', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
+  it('should open a child workflow execution in a new tab with an accessible hint', () => {
+    render(<WorkflowEventDetailsExecutionLink {...props} openInNewTab />);
+
+    const linkElement = screen.getByRole('link', {
+      name: `${props.runId} (opens in a new tab)`,
+    });
+    expect(linkElement).toHaveAttribute('target', '_blank');
+    expect(linkElement).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(linkElement).toHaveAttribute(
+      'href',
+      `/domains/${props.domain}/${props.cluster}/workflows/${props.workflowId}/${props.runId}`
+    );
+  });
+
+  it('should keep the link in the current tab when openInNewTab is not set', () => {
+    render(<WorkflowEventDetailsExecutionLink {...props} />);
+
+    const linkElement = screen.getByRole('link', { name: props.runId });
+    expect(linkElement).not.toHaveAttribute('target');
+    expect(linkElement).not.toHaveAttribute('rel');
+  });
+
+  it('should keep a workflow-id-only search link in the current tab even when openInNewTab is set', () => {
+    render(
+      <WorkflowEventDetailsExecutionLink
+        domain={props.domain}
+        cluster={props.cluster}
+        workflowId={props.workflowId}
+        runId=""
+        openInNewTab
+      />
+    );
+
+    const linkElement = screen.getByRole('link', { name: props.workflowId });
+    expect(linkElement).not.toHaveAttribute('target');
+    expect(linkElement).toHaveAttribute(
+      'href',
+      `/domains/${props.domain}/${props.cluster}/workflows?search=${props.workflowId}&workflowId=${props.workflowId}`
+    );
+  });
+
   it('should render disabled link with empty href if domain, cluster or workflowId is missing', () => {
     const propKeys = Object.keys(
       pick(props, ['domain', 'cluster', 'workflowId'])
