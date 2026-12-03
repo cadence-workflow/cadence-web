@@ -148,6 +148,32 @@ describe(useTerminateBatchAction.name, () => {
     expect(getLatestRequest().url).toBe('');
   });
 
+  it('refuses to stop a BatchAPI batch when the flag fails to load', async () => {
+    const onSuccess = jest.fn();
+    const { result, getLatestRequest } = setup({
+      onSuccess,
+      isConfigError: true,
+      workflowId: 'cadence-sys-batch-operation:cadence-samples:batch-1',
+    });
+
+    act(() => {
+      result.current.terminate('run-1');
+    });
+
+    await waitFor(() => {
+      expect(mockEnqueue).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message:
+            'Batch action settings could not be loaded. Refresh the page and try again.',
+        }),
+        expect.anything()
+      );
+    });
+
+    expect(onSuccess).not.toHaveBeenCalled();
+    expect(getLatestRequest().url).toBe('');
+  });
+
   it('shows a success snackbar and invalidates the list after a delay', async () => {
     jest.useFakeTimers();
     const { result } = setup({});
@@ -226,16 +252,19 @@ function setup({
   error = false,
   isBatchApiEnabled = false,
   isConfigLoading = false,
+  isConfigError = false,
   workflowId = 'batch-1',
 }: {
   onSuccess?: () => void;
   error?: boolean;
   isBatchApiEnabled?: boolean;
   isConfigLoading?: boolean;
+  isConfigError?: boolean;
   workflowId?: string;
 }) {
   mockUseConfigValue.mockReturnValue({
-    data: isConfigLoading ? undefined : isBatchApiEnabled,
+    data: isConfigLoading || isConfigError ? undefined : isBatchApiEnabled,
+    isError: isConfigError,
   } as ReturnType<typeof useConfigValue>);
 
   let latestRequest: { url: string; body: unknown } = { url: '', body: null };

@@ -6,4 +6,5 @@ export type UseBatchOperationIdParams = {
 export type UseBatchOperationIdResult = {
   batchId: string | undefined;
   isFlagLoading: boolean;
+  isFlagError: boolean;
 };

@@ -53,6 +53,8 @@ export const BATCH_RUN_LOOKUP_RETRY_DELAY_MS = 300;
 // use, so writes are refused instead of falling back to the old ones.
 export const BATCH_OPERATIONS_FLAG_LOADING_ERROR =
   'Batch action settings are still loading. Try again in a moment.';
+export const BATCH_OPERATIONS_FLAG_ERROR =
+  'Batch action settings could not be loaded. Refresh the page and try again.';
 
 export const BATCH_ACTION_DETAIL_REFETCH_INTERVAL = 5000;
 

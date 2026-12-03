@@ -10,6 +10,7 @@ import { type RequestError } from '@/utils/request/request-error';
 
 import {
   BATCH_ACTION_TUNE_SIGNAL_NAME,
+  BATCH_OPERATIONS_FLAG_ERROR,
   BATCH_OPERATIONS_FLAG_LOADING_ERROR,
 } from '../domain-batch-actions.constants';
 import { overrides } from '../domain-batch-actions.styles';
@@ -30,7 +31,7 @@ export default function useEditBatchActionRps({
 }: UseEditBatchActionRpsParams): UseEditBatchActionRpsResult {
   const { enqueue, dequeue } = useSnackbar();
   const queryClient = useQueryClient();
-  const { batchId, isFlagLoading } = useBatchOperationId({
+  const { batchId, isFlagLoading, isFlagError } = useBatchOperationId({
     domain,
     workflowId,
   });
@@ -41,6 +42,10 @@ export default function useEditBatchActionRps({
     EditBatchActionRpsInput
   >({
     mutationFn: async ({ rps }) => {
+      if (isFlagError) {
+        throw new Error(BATCH_OPERATIONS_FLAG_ERROR);
+      }
+
       if (isFlagLoading) {
         throw new Error(BATCH_OPERATIONS_FLAG_LOADING_ERROR);
       }

@@ -16,6 +16,7 @@ describe(useBatchOperationId.name, () => {
     expect(result.current).toEqual({
       batchId: 'batch-1',
       isFlagLoading: false,
+      isFlagError: false,
     });
   });
 
@@ -45,6 +46,20 @@ describe(useBatchOperationId.name, () => {
     expect(result.current).toEqual({
       batchId: undefined,
       isFlagLoading: true,
+      isFlagError: false,
+    });
+  });
+
+  it('reports the flag as failed for a BatchAPI batch when the config fails to load', () => {
+    const { result } = setup({
+      isConfigError: true,
+      workflowId: 'cadence-sys-batch-operation:mock-domain:batch-1',
+    });
+
+    expect(result.current).toEqual({
+      batchId: undefined,
+      isFlagLoading: false,
+      isFlagError: true,
     });
   });
 
@@ -57,6 +72,7 @@ describe(useBatchOperationId.name, () => {
     expect(result.current).toEqual({
       batchId: undefined,
       isFlagLoading: false,
+      isFlagError: false,
     });
   });
 
@@ -81,13 +97,16 @@ function setup({
   workflowId,
   isBatchApiEnabled = true,
   isConfigLoading = false,
+  isConfigError = false,
 }: {
   workflowId: string;
   isBatchApiEnabled?: boolean;
   isConfigLoading?: boolean;
+  isConfigError?: boolean;
 }) {
   mockUseConfigValue.mockReturnValue({
-    data: isConfigLoading ? undefined : isBatchApiEnabled,
+    data: isConfigLoading || isConfigError ? undefined : isBatchApiEnabled,
+    isError: isConfigError,
   } as ReturnType<typeof useConfigValue>);
 
   return renderHook(() =>

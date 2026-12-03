@@ -15,17 +15,21 @@ export default function useBatchOperationId({
   domain,
   workflowId,
 }: UseBatchOperationIdParams): UseBatchOperationIdResult {
-  const { data: isBatchApiEnabled } = useConfigValue(
+  const { data: isBatchApiEnabled, isError } = useConfigValue(
     'BATCH_OPERATIONS_API_ENABLED'
   );
 
   const prefix = `${BATCH_OPERATION_WORKFLOW_ID_PREFIX}${domain}:`;
   if (!workflowId.startsWith(prefix)) {
-    return { batchId: undefined, isFlagLoading: false };
+    return { batchId: undefined, isFlagLoading: false, isFlagError: false };
   }
 
   if (isBatchApiEnabled === undefined) {
-    return { batchId: undefined, isFlagLoading: true };
+    return {
+      batchId: undefined,
+      isFlagLoading: !isError,
+      isFlagError: isError,
+    };
   }
 
   return {
@@ -33,5 +37,6 @@ export default function useBatchOperationId({
       ? workflowId.slice(prefix.length) || undefined
       : undefined,
     isFlagLoading: false,
+    isFlagError: false,
   };
 }

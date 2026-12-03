@@ -226,6 +226,27 @@ describe(useStartBatchAction.name, () => {
     );
   });
 
+  it('refuses to start when the BatchAPI flag fails to load', async () => {
+    const { result, getLatestRequest } = setup({ isConfigError: true });
+
+    result.current.mutate({
+      domain: 'cadence-samples',
+      query: 'WorkflowType="foo"',
+      reason: 'cleanup',
+      rps: 50,
+      batchType: 'terminate',
+    });
+
+    await waitFor(() => {
+      expect(result.current.isError).toBe(true);
+    });
+
+    expect(result.current.error?.message).toBe(
+      'Batch action settings could not be loaded. Refresh the page and try again.'
+    );
+    expect(getLatestRequest().url).toBe('');
+  });
+
   it('surfaces errors from the start route', async () => {
     const { result } = setup({ error: true });
 
@@ -282,17 +303,20 @@ function setup({
   error = false,
   isBatchApiEnabled = false,
   isConfigLoading = false,
+  isConfigError = false,
   failedDescribeCalls = 0,
   failedDescribeStatus = 404,
 }: {
   error?: boolean;
   isBatchApiEnabled?: boolean;
   isConfigLoading?: boolean;
+  isConfigError?: boolean;
   failedDescribeCalls?: number;
   failedDescribeStatus?: number;
 } = {}) {
   mockUseConfigValue.mockReturnValue({
-    data: isConfigLoading ? undefined : isBatchApiEnabled,
+    data: isConfigLoading || isConfigError ? undefined : isBatchApiEnabled,
+    isError: isConfigError,
   } as ReturnType<typeof useConfigValue>);
 
   let latestRequest: { url: string; body: unknown } = { url: '', body: null };
