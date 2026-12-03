@@ -95,6 +95,7 @@ export default function WorkflowHistoryUngroupedEvent({
             <WorkflowHistoryEventStatusBadge
               status={eventInfo.eventMetadata.status}
               statusText={eventInfo.eventMetadata.label}
+              workflowCloseStatus={workflowCloseStatus}
             />
           </styled.StatusContainer>
           <div>
