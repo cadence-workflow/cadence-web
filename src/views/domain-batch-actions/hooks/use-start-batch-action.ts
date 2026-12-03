@@ -17,6 +17,7 @@ import {
   BATCH_ACTION_EXECUTION_TIMEOUT_SECONDS,
   BATCH_ACTION_LIST_INVALIDATE_TIMEOUT_MS,
   BATCH_ACTION_TASK_LIST,
+  BATCH_OPERATIONS_FLAG_LOADING_ERROR,
 } from '../domain-batch-actions.constants';
 import buildBatchActionPayload from '../helpers/build-batch-action-payload';
 import getBatchOperationWorkflowRun from '../helpers/get-batch-operation-workflow-run';
@@ -49,6 +50,10 @@ export default function useStartBatchAction({
     BuildBatchActionPayloadParams
   >({
     mutationFn: async (input) => {
+      if (isBatchApiEnabled === undefined) {
+        throw new Error(BATCH_OPERATIONS_FLAG_LOADING_ERROR);
+      }
+
       if (isBatchApiEnabled) {
         const { batchId } = await startBatchOperation({ ...input, cluster });
         return getBatchOperationWorkflowRun({

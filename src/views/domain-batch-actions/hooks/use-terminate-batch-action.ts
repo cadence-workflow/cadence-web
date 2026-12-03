@@ -13,6 +13,7 @@ import { type RequestError } from '@/utils/request/request-error';
 import {
   BATCH_ACTION_LIST_INVALIDATE_TIMEOUT_MS,
   BATCH_ACTION_STOP_REASON,
+  BATCH_OPERATIONS_FLAG_LOADING_ERROR,
 } from '../domain-batch-actions.constants';
 import { overrides } from '../domain-batch-actions.styles';
 
@@ -30,7 +31,10 @@ export default function useTerminateBatchAction({
 }: UseTerminateBatchActionParams): UseTerminateBatchActionResult {
   const { enqueue, dequeue } = useSnackbar();
   const queryClient = useQueryClient();
-  const batchId = useBatchOperationId({ domain, workflowId });
+  const { batchId, isFlagLoading } = useBatchOperationId({
+    domain,
+    workflowId,
+  });
   // Keep the loading state up through the post-success invalidate delay so the
   // button doesn't flip back to idle before the list refreshes.
   const [isSettling, setIsSettling] = useState(false);
@@ -41,7 +45,11 @@ export default function useTerminateBatchAction({
   useEffect(() => () => clearTimeout(settleTimer.current), []);
 
   const { mutate, isPending } = useMutation<unknown, RequestError, string>({
-    mutationFn: (runId: string) => {
+    mutationFn: async (runId: string) => {
+      if (isFlagLoading) {
+        throw new Error(BATCH_OPERATIONS_FLAG_LOADING_ERROR);
+      }
+
       if (batchId) {
         return request(
           `/api/domains/${encodeURIComponent(domain)}/${encodeURIComponent(

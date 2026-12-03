@@ -138,7 +138,7 @@ describe(useStartBatchAction.name, () => {
     expect(result.current.data?.runId).toBe('run-1');
   });
 
-  it('fails with a clear message when the run ID cannot be read', async () => {
+  it('succeeds without a run ID when the batch stays not found', async () => {
     const { result, getDescribeUrls } = setup({
       isBatchApiEnabled: true,
       failedDescribeCalls: 3,
@@ -153,13 +153,57 @@ describe(useStartBatchAction.name, () => {
     });
 
     await waitFor(() => {
-      expect(result.current.isError).toBe(true);
+      expect(result.current.isSuccess).toBe(true);
     });
 
     expect(getDescribeUrls()).toHaveLength(3);
+    expect(result.current.data).toEqual({
+      workflowId: 'cadence-sys-batch-operation:cadence-samples:batch-1',
+    });
+  });
+
+  it('stops reading the run ID after an error other than not found', async () => {
+    const { result, getDescribeUrls } = setup({
+      isBatchApiEnabled: true,
+      failedDescribeCalls: 3,
+      failedDescribeStatus: 403,
+    });
+
+    result.current.mutate({
+      domain: 'cadence-samples',
+      query: 'WorkflowType="foo"',
+      reason: 'cleanup',
+      rps: 50,
+      batchType: 'terminate',
+    });
+
+    await waitFor(() => {
+      expect(result.current.isSuccess).toBe(true);
+    });
+
+    expect(getDescribeUrls()).toHaveLength(1);
+    expect(result.current.data?.runId).toBeUndefined();
+  });
+
+  it('refuses to start while the BatchAPI flag is loading', async () => {
+    const { result, getLatestRequest } = setup({ isConfigLoading: true });
+
+    result.current.mutate({
+      domain: 'cadence-samples',
+      query: 'WorkflowType="foo"',
+      reason: 'cleanup',
+      rps: 50,
+      batchType: 'terminate',
+    });
+
+    await waitFor(() => {
+      expect(result.current.isError).toBe(true);
+    });
+
     expect(result.current.error?.message).toBe(
-      'Batch action started, but its details could not be loaded. Check the batch history.'
+      'Batch action settings are still loading. Try again in a moment.'
     );
+    expect(getLatestRequest().url).toBe('');
   });
 
   it('starts the batcher workflow directly when the BatchAPI is not enabled', async () => {
@@ -237,14 +281,18 @@ describe(useStartBatchAction.name, () => {
 function setup({
   error = false,
   isBatchApiEnabled = false,
+  isConfigLoading = false,
   failedDescribeCalls = 0,
+  failedDescribeStatus = 404,
 }: {
   error?: boolean;
   isBatchApiEnabled?: boolean;
+  isConfigLoading?: boolean;
   failedDescribeCalls?: number;
+  failedDescribeStatus?: number;
 } = {}) {
   mockUseConfigValue.mockReturnValue({
-    data: isBatchApiEnabled,
+    data: isConfigLoading ? undefined : isBatchApiEnabled,
   } as ReturnType<typeof useConfigValue>);
 
   let latestRequest: { url: string; body: unknown } = { url: '', body: null };
@@ -292,7 +340,7 @@ function setup({
           if (describeUrls.length <= failedDescribeCalls) {
             return HttpResponse.json(
               { message: 'Workflow not found' },
-              { status: 404 }
+              { status: failedDescribeStatus }
             );
           }
 

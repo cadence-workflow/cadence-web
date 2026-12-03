@@ -13,7 +13,10 @@ describe(useBatchOperationId.name, () => {
       workflowId: 'cadence-sys-batch-operation:mock-domain:batch-1',
     });
 
-    expect(result.current).toBe('batch-1');
+    expect(result.current).toEqual({
+      batchId: 'batch-1',
+      isFlagLoading: false,
+    });
   });
 
   it('keeps colons that are part of the batch id', () => {
@@ -21,7 +24,7 @@ describe(useBatchOperationId.name, () => {
       workflowId: 'cadence-sys-batch-operation:mock-domain:batch:1',
     });
 
-    expect(result.current).toBe('batch:1');
+    expect(result.current.batchId).toBe('batch:1');
   });
 
   it('returns undefined when the BatchAPI is not enabled', () => {
@@ -30,22 +33,31 @@ describe(useBatchOperationId.name, () => {
       workflowId: 'cadence-sys-batch-operation:mock-domain:batch-1',
     });
 
-    expect(result.current).toBeUndefined();
+    expect(result.current.batchId).toBeUndefined();
   });
 
-  it('returns undefined while the config is loading', () => {
+  it('reports the flag as loading for a BatchAPI batch while the config loads', () => {
     const { result } = setup({
       isConfigLoading: true,
       workflowId: 'cadence-sys-batch-operation:mock-domain:batch-1',
     });
 
-    expect(result.current).toBeUndefined();
+    expect(result.current).toEqual({
+      batchId: undefined,
+      isFlagLoading: true,
+    });
   });
 
-  it('returns undefined for a batch started before the BatchAPI', () => {
-    const { result } = setup({ workflowId: 'f3b1c9d2-mock-workflow-id' });
+  it('does not wait for the config for a batch started before the BatchAPI', () => {
+    const { result } = setup({
+      isConfigLoading: true,
+      workflowId: 'f3b1c9d2-mock-workflow-id',
+    });
 
-    expect(result.current).toBeUndefined();
+    expect(result.current).toEqual({
+      batchId: undefined,
+      isFlagLoading: false,
+    });
   });
 
   it('returns undefined for a batch of another domain', () => {
@@ -53,7 +65,7 @@ describe(useBatchOperationId.name, () => {
       workflowId: 'cadence-sys-batch-operation:other-domain:batch-1',
     });
 
-    expect(result.current).toBeUndefined();
+    expect(result.current.batchId).toBeUndefined();
   });
 
   it('returns undefined when the workflow id has no batch id', () => {
@@ -61,7 +73,7 @@ describe(useBatchOperationId.name, () => {
       workflowId: 'cadence-sys-batch-operation:mock-domain:',
     });
 
-    expect(result.current).toBeUndefined();
+    expect(result.current.batchId).toBeUndefined();
   });
 });
 

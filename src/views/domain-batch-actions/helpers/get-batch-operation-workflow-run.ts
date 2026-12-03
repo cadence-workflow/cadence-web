@@ -4,6 +4,7 @@ import {
   BATCH_OPERATION_WORKFLOW_ID_PREFIX,
 } from '@/route-handlers/list-batch-actions/list-batch-actions.constants';
 import request from '@/utils/request';
+import { RequestError } from '@/utils/request/request-error';
 
 import {
   BATCH_RUN_LOOKUP_MAX_ATTEMPTS,
@@ -16,7 +17,8 @@ import {
 
 // The BatchAPI start response only has the batch id, but the batch actions UI
 // is keyed on the workflow ID and run ID, so the run ID is read from the batch
-// workflow in the batcher domain.
+// workflow in the batcher domain. The batch has already started at this point,
+// so a failed lookup returns no run ID instead of failing the start.
 export default async function getBatchOperationWorkflowRun({
   domain,
   cluster,
@@ -30,12 +32,15 @@ export default async function getBatchOperationWorkflowRun({
       const description: DescribeWorkflowResponse = await request(url).then(
         (res) => res.json()
       );
-      const runId = description.workflowExecutionInfo?.workflowExecution?.runId;
-      if (runId) {
-        return { workflowId, runId };
+      return {
+        workflowId,
+        runId: description.workflowExecutionInfo?.workflowExecution?.runId,
+      };
+    } catch (e) {
+      // Only a not-found can be visibility lag; anything else won't recover.
+      if (!(e instanceof RequestError) || e.status !== 404) {
+        return { workflowId };
       }
-    } catch {
-      // Retry below: the workflow may not be visible right after the start.
     }
 
     if (attempt < BATCH_RUN_LOOKUP_MAX_ATTEMPTS) {
@@ -45,7 +50,5 @@ export default async function getBatchOperationWorkflowRun({
     }
   }
 
-  throw new Error(
-    'Batch action started, but its details could not be loaded. Check the batch history.'
-  );
+  return { workflowId };
 }

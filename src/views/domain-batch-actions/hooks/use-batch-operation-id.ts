@@ -3,22 +3,35 @@
 import useConfigValue from '@/hooks/use-config-value/use-config-value';
 import { BATCH_OPERATION_WORKFLOW_ID_PREFIX } from '@/route-handlers/list-batch-actions/list-batch-actions.constants';
 
-import { type UseBatchOperationIdParams } from './use-batch-operation-id.types';
+import {
+  type UseBatchOperationIdParams,
+  type UseBatchOperationIdResult,
+} from './use-batch-operation-id.types';
 
-// Undefined means the generic workflow endpoints are used: the flag is off, or
-// the batch was started before the BatchAPI and has no prefixed workflow ID.
+// An undefined batchId means the generic workflow endpoints are used: the flag
+// is off, or the batch was started before the BatchAPI and has no prefixed
+// workflow ID. Batches with a prefixed ID wait for the flag to load.
 export default function useBatchOperationId({
   domain,
   workflowId,
-}: UseBatchOperationIdParams): string | undefined {
+}: UseBatchOperationIdParams): UseBatchOperationIdResult {
   const { data: isBatchApiEnabled } = useConfigValue(
     'BATCH_OPERATIONS_API_ENABLED'
   );
 
   const prefix = `${BATCH_OPERATION_WORKFLOW_ID_PREFIX}${domain}:`;
-  if (!isBatchApiEnabled || !workflowId.startsWith(prefix)) {
-    return undefined;
+  if (!workflowId.startsWith(prefix)) {
+    return { batchId: undefined, isFlagLoading: false };
   }
 
-  return workflowId.slice(prefix.length) || undefined;
+  if (isBatchApiEnabled === undefined) {
+    return { batchId: undefined, isFlagLoading: true };
+  }
+
+  return {
+    batchId: isBatchApiEnabled
+      ? workflowId.slice(prefix.length) || undefined
+      : undefined,
+    isFlagLoading: false,
+  };
 }

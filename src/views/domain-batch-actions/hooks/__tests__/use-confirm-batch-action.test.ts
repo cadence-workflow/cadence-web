@@ -63,6 +63,33 @@ describe(useConfirmBatchAction.name, () => {
     );
   });
 
+  it('opens the batch list when the started batch has no run ID yet', async () => {
+    const onSuccess = jest.fn();
+    const { result } = setup({ onSuccess, withRunId: false });
+
+    act(() => {
+      result.current.handleConfirm({
+        batchType: 'terminate',
+        query: 'WorkflowType="foo"',
+        reason: 'cleanup',
+        rps: 10,
+      });
+    });
+
+    await waitFor(() => {
+      expect(onSuccess).toHaveBeenCalled();
+    });
+    expect(mockRouterPush).toHaveBeenCalledWith(
+      '/domains/cadence-samples/cluster0/batch-actions'
+    );
+    expect(mockEnqueue).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: 'Batch action started. It will appear in the list shortly.',
+      }),
+      DURATION.short
+    );
+  });
+
   it('shows an error snackbar and does not call onSuccess on failure', async () => {
     const onSuccess = jest.fn();
     const { result } = setup({ onSuccess, error: true });
@@ -92,9 +119,11 @@ describe(useConfirmBatchAction.name, () => {
 function setup({
   onSuccess,
   error = false,
+  withRunId = true,
 }: {
   onSuccess?: () => void;
   error?: boolean;
+  withRunId?: boolean;
 }) {
   return renderHook(
     () =>
@@ -116,7 +145,11 @@ function setup({
                 { status: 500 }
               );
             }
-            return HttpResponse.json({ workflowId: 'wf-1', runId: 'run-1' });
+            return HttpResponse.json(
+              withRunId
+                ? { workflowId: 'wf-1', runId: 'run-1' }
+                : { workflowId: 'wf-1' }
+            );
           },
         },
       ],

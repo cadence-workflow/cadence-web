@@ -42,5 +42,6 @@ export type BatchActionPayload = {
 
 export type StartBatchActionResponse = {
   workflowId: string;
-  runId: string;
+  // Missing when a BatchAPI batch started but its run ID could not be read.
+  runId?: string;
 };

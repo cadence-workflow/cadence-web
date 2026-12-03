@@ -32,12 +32,17 @@ export default function useConfirmBatchAction({
       {
         onSuccess: (result) => {
           onSuccess?.();
+          const batchActionsPath = `/domains/${encodeURIComponent(domain)}/${encodeURIComponent(cluster)}/batch-actions`;
           router.push(
-            `/domains/${encodeURIComponent(domain)}/${encodeURIComponent(cluster)}/batch-actions?baid=${encodeURIComponent(result.runId)}&bawid=${encodeURIComponent(result.workflowId)}`
+            result.runId
+              ? `${batchActionsPath}?baid=${encodeURIComponent(result.runId)}&bawid=${encodeURIComponent(result.workflowId)}`
+              : batchActionsPath
           );
           enqueue(
             {
-              message: 'Batch action started',
+              message: result.runId
+                ? 'Batch action started'
+                : 'Batch action started. It will appear in the list shortly.',
               startEnhancer: MdCheckCircle,
             },
             DURATION.short
