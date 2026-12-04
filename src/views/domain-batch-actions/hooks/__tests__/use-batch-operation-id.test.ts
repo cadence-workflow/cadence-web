@@ -1,45 +1,55 @@
-import { renderHook } from '@/test-utils/rtl';
+import { renderHook, waitFor } from '@/test-utils/rtl';
 
-import useConfigValue from '@/hooks/use-config-value/use-config-value';
-
+import {
+  type BatchOperationsFlagState,
+  createBatchOperationsFlagWatcher,
+  getBatchOperationsFlagEndpointMock,
+} from '../__fixtures__/batch-operations-flag';
 import useBatchOperationId from '../use-batch-operation-id';
 
-jest.mock('@/hooks/use-config-value/use-config-value');
-const mockUseConfigValue = jest.mocked(useConfigValue);
-
 describe(useBatchOperationId.name, () => {
-  it('returns the batch id of a batch started through the BatchAPI', () => {
-    const { result } = setup({
+  it('returns the batch id of a batch started through the BatchAPI', async () => {
+    const { result, waitForFlag } = setup({
       workflowId: 'cadence-sys-batch-operation:mock-domain:batch-1',
     });
 
-    expect(result.current).toEqual({
-      batchId: 'batch-1',
-      isFlagLoading: false,
-      isFlagError: false,
+    await waitForFlag();
+    await waitFor(() => {
+      expect(result.current).toEqual({
+        batchId: 'batch-1',
+        isFlagLoading: false,
+        isFlagError: false,
+      });
     });
   });
 
-  it('keeps colons that are part of the batch id', () => {
-    const { result } = setup({
+  it('keeps colons that are part of the batch id', async () => {
+    const { result, waitForFlag } = setup({
       workflowId: 'cadence-sys-batch-operation:mock-domain:batch:1',
     });
 
-    expect(result.current.batchId).toBe('batch:1');
+    await waitForFlag();
+    await waitFor(() => {
+      expect(result.current.batchId).toBe('batch:1');
+    });
   });
 
-  it('returns undefined when the BatchAPI is not enabled', () => {
-    const { result } = setup({
-      isBatchApiEnabled: false,
+  it('returns undefined when the BatchAPI is not enabled', async () => {
+    const { result, waitForFlag } = setup({
+      flagState: 'disabled',
       workflowId: 'cadence-sys-batch-operation:mock-domain:batch-1',
     });
 
+    await waitForFlag();
+    await waitFor(() => {
+      expect(result.current.isFlagLoading).toBe(false);
+    });
     expect(result.current.batchId).toBeUndefined();
   });
 
   it('reports the flag as loading for a BatchAPI batch while the config loads', () => {
     const { result } = setup({
-      isConfigLoading: true,
+      flagState: 'loading',
       workflowId: 'cadence-sys-batch-operation:mock-domain:batch-1',
     });
 
@@ -50,22 +60,25 @@ describe(useBatchOperationId.name, () => {
     });
   });
 
-  it('reports the flag as failed for a BatchAPI batch when the config fails to load', () => {
-    const { result } = setup({
-      isConfigError: true,
+  it('reports the flag as failed for a BatchAPI batch when the config fails to load', async () => {
+    const { result, waitForFlag } = setup({
+      flagState: 'error',
       workflowId: 'cadence-sys-batch-operation:mock-domain:batch-1',
     });
 
-    expect(result.current).toEqual({
-      batchId: undefined,
-      isFlagLoading: false,
-      isFlagError: true,
+    await waitForFlag();
+    await waitFor(() => {
+      expect(result.current).toEqual({
+        batchId: undefined,
+        isFlagLoading: false,
+        isFlagError: true,
+      });
     });
   });
 
   it('does not wait for the config for a batch started before the BatchAPI', () => {
     const { result } = setup({
-      isConfigLoading: true,
+      flagState: 'loading',
       workflowId: 'f3b1c9d2-mock-workflow-id',
     });
 
@@ -76,40 +89,42 @@ describe(useBatchOperationId.name, () => {
     });
   });
 
-  it('returns undefined for a batch of another domain', () => {
-    const { result } = setup({
+  it('returns undefined for a batch of another domain', async () => {
+    const { result, waitForFlag } = setup({
       workflowId: 'cadence-sys-batch-operation:other-domain:batch-1',
     });
 
+    await waitForFlag();
     expect(result.current.batchId).toBeUndefined();
   });
 
-  it('returns undefined when the workflow id has no batch id', () => {
-    const { result } = setup({
+  it('returns undefined when the workflow id has no batch id', async () => {
+    const { result, waitForFlag } = setup({
       workflowId: 'cadence-sys-batch-operation:mock-domain:',
     });
 
+    await waitForFlag();
+    await waitFor(() => {
+      expect(result.current.isFlagLoading).toBe(false);
+    });
     expect(result.current.batchId).toBeUndefined();
   });
 });
 
 function setup({
   workflowId,
-  isBatchApiEnabled = true,
-  isConfigLoading = false,
-  isConfigError = false,
+  flagState = 'enabled',
 }: {
   workflowId: string;
-  isBatchApiEnabled?: boolean;
-  isConfigLoading?: boolean;
-  isConfigError?: boolean;
+  flagState?: BatchOperationsFlagState;
 }) {
-  mockUseConfigValue.mockReturnValue({
-    data: isConfigLoading || isConfigError ? undefined : isBatchApiEnabled,
-    isError: isConfigError,
-  } as ReturnType<typeof useConfigValue>);
+  const { FlagWatcher, waitForFlag } = createBatchOperationsFlagWatcher();
 
-  return renderHook(() =>
-    useBatchOperationId({ domain: 'mock-domain', workflowId })
+  const utils = renderHook(
+    () => useBatchOperationId({ domain: 'mock-domain', workflowId }),
+    { endpointsMocks: [getBatchOperationsFlagEndpointMock(flagState)] },
+    { wrapper: FlagWatcher }
   );
+
+  return { ...utils, waitForFlag };
 }

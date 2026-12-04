@@ -1,15 +1,16 @@
+import { QueryClient } from '@tanstack/react-query';
 import { DURATION } from 'baseui/snackbar';
 import { HttpResponse, type HttpResponseResolver } from 'msw';
 
 import { act, renderHook, waitFor } from '@/test-utils/rtl';
 
-import useConfigValue from '@/hooks/use-config-value/use-config-value';
-
 import { overrides } from '../../domain-batch-actions.styles';
+import {
+  type BatchOperationsFlagState,
+  createBatchOperationsFlagWatcher,
+  getBatchOperationsFlagEndpointMock,
+} from '../__fixtures__/batch-operations-flag';
 import useEditBatchActionRps from '../use-edit-batch-action-rps';
-
-jest.mock('@/hooks/use-config-value/use-config-value');
-const mockUseConfigValue = jest.mocked(useConfigValue);
 
 const mockEnqueue = jest.fn();
 const mockDequeue = jest.fn();
@@ -21,13 +22,10 @@ jest.mock('baseui/snackbar', () => ({
   }),
 }));
 
-const mockInvalidateQueries = jest.fn();
-jest.mock('@tanstack/react-query', () => ({
-  ...jest.requireActual('@tanstack/react-query'),
-  useQueryClient: () => ({
-    invalidateQueries: mockInvalidateQueries,
-  }),
-}));
+const invalidateQueriesSpy = jest.spyOn(
+  QueryClient.prototype,
+  'invalidateQueries'
+);
 
 describe(useEditBatchActionRps.name, () => {
   beforeEach(() => {
@@ -58,11 +56,12 @@ describe(useEditBatchActionRps.name, () => {
 
   it('updates the batch through the BatchAPI when it is enabled', async () => {
     const onSuccess = jest.fn();
-    const { result, getLatestRequest } = setup({
+    const { result, getLatestRequest, waitForFlag } = setup({
       onSuccess,
-      isBatchApiEnabled: true,
+      flagState: 'enabled',
       workflowId: 'cadence-sys-batch-operation:cadence-samples:batch-1',
     });
+    await waitForFlag();
 
     act(() => {
       result.current.editRps(250);
@@ -83,7 +82,7 @@ describe(useEditBatchActionRps.name, () => {
     const onSuccess = jest.fn();
     const { result, getLatestRequest } = setup({
       onSuccess,
-      isBatchApiEnabled: true,
+      flagState: 'enabled',
     });
 
     act(() => {
@@ -101,11 +100,12 @@ describe(useEditBatchActionRps.name, () => {
 
   it('signals the batcher workflow when the BatchAPI is not enabled', async () => {
     const onSuccess = jest.fn();
-    const { result, getLatestRequest } = setup({
+    const { result, getLatestRequest, waitForFlag } = setup({
       onSuccess,
-      isBatchApiEnabled: false,
+      flagState: 'disabled',
       workflowId: 'cadence-sys-batch-operation:cadence-samples:batch-1',
     });
+    await waitForFlag();
 
     act(() => {
       result.current.editRps(250);
@@ -124,7 +124,7 @@ describe(useEditBatchActionRps.name, () => {
     const onSuccess = jest.fn();
     const { result, getLatestRequest } = setup({
       onSuccess,
-      isConfigLoading: true,
+      flagState: 'loading',
       workflowId: 'cadence-sys-batch-operation:cadence-samples:batch-1',
     });
 
@@ -148,11 +148,12 @@ describe(useEditBatchActionRps.name, () => {
 
   it('refuses to update a BatchAPI batch when the flag fails to load', async () => {
     const onSuccess = jest.fn();
-    const { result, getLatestRequest } = setup({
+    const { result, getLatestRequest, waitForFlag } = setup({
       onSuccess,
-      isConfigError: true,
+      flagState: 'error',
       workflowId: 'cadence-sys-batch-operation:cadence-samples:batch-1',
     });
+    await waitForFlag();
 
     act(() => {
       result.current.editRps(250);
@@ -185,7 +186,7 @@ describe(useEditBatchActionRps.name, () => {
         DURATION.short
       );
     });
-    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+    expect(invalidateQueriesSpy).toHaveBeenCalledWith({
       queryKey: [
         'describeBatchAction',
         {
@@ -222,23 +223,14 @@ describe(useEditBatchActionRps.name, () => {
 function setup({
   onSuccess,
   error = false,
-  isBatchApiEnabled = false,
-  isConfigLoading = false,
-  isConfigError = false,
+  flagState = 'disabled',
   workflowId = 'batch-1',
 }: {
   onSuccess?: () => void;
   error?: boolean;
-  isBatchApiEnabled?: boolean;
-  isConfigLoading?: boolean;
-  isConfigError?: boolean;
+  flagState?: BatchOperationsFlagState;
   workflowId?: string;
 }) {
-  mockUseConfigValue.mockReturnValue({
-    data: isConfigLoading || isConfigError ? undefined : isBatchApiEnabled,
-    isError: isConfigError,
-  } as ReturnType<typeof useConfigValue>);
-
   let latestRequest: { url: string; body: unknown } = { url: '', body: null };
 
   const httpResolver: HttpResponseResolver = async ({ request }) => {
@@ -258,6 +250,8 @@ function setup({
     return HttpResponse.json({});
   };
 
+  const { FlagWatcher, waitForFlag } = createBatchOperationsFlagWatcher();
+
   const utils = renderHook(
     () =>
       useEditBatchActionRps({
@@ -269,6 +263,7 @@ function setup({
       }),
     {
       endpointsMocks: [
+        getBatchOperationsFlagEndpointMock(flagState),
         {
           path: '/api/domains/:domain/:cluster/workflows/:workflowId/:runId/signal',
           httpMethod: 'POST',
@@ -282,8 +277,9 @@ function setup({
           httpResolver,
         },
       ],
-    }
+    },
+    { wrapper: FlagWatcher }
   );
 
-  return { ...utils, getLatestRequest: () => latestRequest };
+  return { ...utils, waitForFlag, getLatestRequest: () => latestRequest };
 }

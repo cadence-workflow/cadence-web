@@ -44,8 +44,9 @@ export const BATCH_ACTION_TUNE_SIGNAL_NAME = 'cadence-sys-batch-tune-signal';
 // Reason sent when stopping a batch from the UI, as the BatchAPI requires one.
 export const BATCH_ACTION_STOP_REASON = 'Stopped from the cadence-web UI';
 
-// Reading the run ID of a batch right after starting it can fail briefly while
-// the new workflow becomes visible, so the lookup is retried a few times.
+// Reading the run ID of a batch right after starting it can fail with a
+// not-found briefly while the new workflow becomes visible, so the lookup
+// query is retried a few times.
 export const BATCH_RUN_LOOKUP_MAX_ATTEMPTS = 3;
 export const BATCH_RUN_LOOKUP_RETRY_DELAY_MS = 300;
 

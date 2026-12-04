@@ -21,7 +21,6 @@ import {
   BATCH_OPERATIONS_FLAG_LOADING_ERROR,
 } from '../domain-batch-actions.constants';
 import buildBatchActionPayload from '../helpers/build-batch-action-payload';
-import getBatchOperationWorkflowRun from '../helpers/get-batch-operation-workflow-run';
 import startBatchOperation from '../helpers/start-batch-operation';
 
 import {
@@ -60,12 +59,7 @@ export default function useStartBatchAction({
       }
 
       if (isBatchApiEnabled) {
-        const { batchId } = await startBatchOperation({ ...input, cluster });
-        return getBatchOperationWorkflowRun({
-          domain: input.domain,
-          cluster,
-          batchId,
-        });
+        return startBatchOperation({ ...input, cluster });
       }
 
       const batchParams = buildBatchActionPayload(input);

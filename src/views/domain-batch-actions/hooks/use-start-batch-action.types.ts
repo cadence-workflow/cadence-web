@@ -22,12 +22,6 @@ export type StartBatchOperationResponse = {
   batchId: string;
 };
 
-export type GetBatchOperationWorkflowRunParams = {
-  domain: string;
-  cluster: string;
-  batchId: string;
-};
-
 export type BatchActionPayload = {
   DomainName: string;
   Query: string;
@@ -40,8 +34,8 @@ export type BatchActionPayload = {
   };
 };
 
-export type StartBatchActionResponse = {
-  workflowId: string;
-  // Missing when a BatchAPI batch started but its run ID could not be read.
-  runId?: string;
-};
+// The workflow start returns the workflow and run of the batch. The BatchAPI
+// start returns only the batch ID.
+export type StartBatchActionResponse =
+  | { workflowId: string; runId: string }
+  | { batchId: string };
