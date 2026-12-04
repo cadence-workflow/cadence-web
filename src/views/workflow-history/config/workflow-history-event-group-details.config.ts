@@ -75,12 +75,16 @@ const workflowHistoryEventGroupDetailsConfig = [
       value?.runId
         ? key
         : key.replace(/([wW])orkflowExecution$/, '$1orkflowId'), // events that only reference a workflow id should not claim to identify a run
-    valueComponent: ({ entryValue, domain, cluster }) => {
+    valueComponent: ({ entryKey, entryValue, domain, cluster, eventType }) => {
       return createElement(WorkflowEventDetailsExecutionLink, {
         domain,
         cluster,
         workflowId: entryValue?.workflowId,
         runId: entryValue?.runId,
+        // Child workflow runs open in a new tab so the parent history keeps its state
+        openInNewTab:
+          entryKey === 'workflowExecution' &&
+          Boolean(eventType?.startsWith('ChildWorkflowExecution')),
       });
     },
   },
