@@ -14,6 +14,14 @@ export type BuildBatchActionPayloadParams = {
   signalParams?: SignalWorkflowSubmissionData;
 };
 
+export type StartBatchOperationParams = BuildBatchActionPayloadParams & {
+  cluster: string;
+};
+
+export type StartBatchOperationResponse = {
+  batchId: string;
+};
+
 export type BatchActionPayload = {
   DomainName: string;
   Query: string;
@@ -26,7 +34,8 @@ export type BatchActionPayload = {
   };
 };
 
-export type StartBatchActionResponse = {
-  workflowId: string;
-  runId: string;
-};
+// The workflow start returns the workflow and run of the batch. The BatchAPI
+// start returns only the batch ID.
+export type StartBatchActionResponse =
+  | { workflowId: string; runId: string }
+  | { batchId: string };

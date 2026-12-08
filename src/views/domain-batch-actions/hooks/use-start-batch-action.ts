@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import useConfigValue from '@/hooks/use-config-value/use-config-value';
 import {
   BATCH_ACTION_BATCHER_DOMAIN,
   BATCH_ACTION_DOMAIN_SEARCH_ATTRIBUTE,
@@ -16,8 +17,11 @@ import {
   BATCH_ACTION_EXECUTION_TIMEOUT_SECONDS,
   BATCH_ACTION_LIST_INVALIDATE_TIMEOUT_MS,
   BATCH_ACTION_TASK_LIST,
+  BATCH_OPERATIONS_FLAG_ERROR,
+  BATCH_OPERATIONS_FLAG_LOADING_ERROR,
 } from '../domain-batch-actions.constants';
 import buildBatchActionPayload from '../helpers/build-batch-action-payload';
+import startBatchOperation from '../helpers/start-batch-operation';
 
 import {
   type BuildBatchActionPayloadParams,
@@ -29,6 +33,9 @@ export default function useStartBatchAction({
   cluster,
 }: UseStartBatchActionParams) {
   const queryClient = useQueryClient();
+  const { data: isBatchApiEnabled, isError: isFlagError } = useConfigValue(
+    'BATCH_OPERATIONS_API_ENABLED'
+  );
 
   // Track the deferred-invalidation timer so it is cleared on unmount and never
   // fires against a torn-down view (prevents cross-test bleed in tests).
@@ -42,7 +49,19 @@ export default function useStartBatchAction({
     RequestError,
     BuildBatchActionPayloadParams
   >({
-    mutationFn: (input) => {
+    mutationFn: async (input) => {
+      if (isBatchApiEnabled === undefined) {
+        throw new Error(
+          isFlagError
+            ? BATCH_OPERATIONS_FLAG_ERROR
+            : BATCH_OPERATIONS_FLAG_LOADING_ERROR
+        );
+      }
+
+      if (isBatchApiEnabled) {
+        return startBatchOperation({ ...input, cluster });
+      }
+
       const batchParams = buildBatchActionPayload(input);
       return request(
         `/api/domains/${encodeURIComponent(BATCH_ACTION_BATCHER_DOMAIN)}/${encodeURIComponent(cluster)}/workflows/start`,
