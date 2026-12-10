@@ -1,5 +1,7 @@
 import { createElement } from 'react';
 
+import WorkflowHistoryEventDiagnosticsDuration from '../workflow-history-event-diagnostics-duration/workflow-history-event-diagnostics-duration';
+import { DIAGNOSTICS_DURATION_METADATA_KEYS } from '../workflow-history-event-diagnostics-duration/workflow-history-event-diagnostics-duration.constants';
 import WorkflowHistoryEventDiagnosticsJson from '../workflow-history-event-diagnostics-json/workflow-history-event-diagnostics-json';
 import WorkflowHistoryEventDiagnosticsPlaceholderText from '../workflow-history-event-diagnostics-placeholder-text/workflow-history-event-diagnostics-placeholder-text';
 import WorkflowHistoryEventDiagnosticsRootCauses from '../workflow-history-event-diagnostics-root-causes/workflow-history-event-diagnostics-root-causes';
@@ -14,6 +16,17 @@ const workflowHistoryDiagnosticsParsersConfig: Array<WorkflowHistoryEventDiagnos
         key === ROOT_CAUSES_METADATA_KEY && Array.isArray(value),
       renderValue: WorkflowHistoryEventDiagnosticsRootCauses,
       forceWrap: true,
+    },
+    {
+      name: 'Duration metadata in nanoseconds',
+      matcher: (key, value) =>
+        DIAGNOSTICS_DURATION_METADATA_KEYS.some(
+          (durationKey) => durationKey === key
+        ) &&
+        typeof value === 'number' &&
+        Number.isFinite(value) &&
+        value >= 0,
+      renderValue: WorkflowHistoryEventDiagnosticsDuration,
     },
     {
       name: 'Any object as JSON',
