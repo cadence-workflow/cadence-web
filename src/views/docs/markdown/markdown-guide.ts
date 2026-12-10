@@ -178,6 +178,38 @@ Let the viewer type a value that a \`signal\` or \`start\` button sends. An \`in
 Number fields are numbers. An empty optional field leaves its variable undefined, so its key is left out. A button that uses an undefined or empty required field stays disabled. Use \`{% $name %}\` in text to show the current value.
 
 
+## Styled Text
+
+Color text or its background with the \`style\` tag. Both attributes take a hue name: \`gray\`, \`red\`, \`orange\`, \`yellow\`, \`green\`, \`blue\`, \`purple\`, \`magenta\`, \`teal\` or \`lime\`. Each hue uses Base Web theme colors that stay readable in any combination. Other values, such as \`#ff0000\`, are ignored.
+
+\`\`\`
+{% style color="red" %}Payment failed{% /style %}
+{% style bg="yellow" %}Retrying in 5 minutes{% /style %}
+{% style color="blue" bg="blue" %}In progress{% /style %}
+\`\`\`
+
+{% style color="red" %}Payment failed{% /style %}
+{% style bg="yellow" %}Retrying in 5 minutes{% /style %}
+{% style color="blue" bg="blue" %}In progress{% /style %}
+
+Some readers cannot tell colors apart, so keep the meaning in the words too. Write "Payment failed" in red, not only a red "Payment".
+
+### Nesting
+
+An inner tag overrides only the attributes it sets. Everything else comes from the outer tag.
+
+\`\`\`
+{% style color="blue" %}Blue text with {% style bg="yellow" %}a yellow highlight{% /style %} and {% style color="red" %}a red part{% /style %}.{% /style %}
+\`\`\`
+
+{% style color="blue" %}Blue text with {% style bg="yellow" %}a yellow highlight{% /style %} and {% style color="red" %}a red part{% /style %}.{% /style %}
+
+### Style Attributes
+
+- \`color\` (string, optional) -- hue name for the text
+- \`bg\` (string, optional) -- hue name for the background
+
+
 ## Images
 
 You can render images in your markdown using either the standard markdown syntax or the Markdoc \`{% image %}\` tag for more control.
