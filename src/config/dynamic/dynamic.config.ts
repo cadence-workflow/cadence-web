@@ -12,6 +12,7 @@ import archivalDefaultSearchEnabled from './resolvers/archival-default-search-en
 import authStrategy from './resolvers/auth-strategy';
 import batchActionsUiEnabled from './resolvers/batch-actions-ui-enabled';
 import { type BatchActionsUiEnabledResolverParams } from './resolvers/batch-actions-ui-enabled.types';
+import batchOperationsApiEnabled from './resolvers/batch-operations-api-enabled';
 import clusters from './resolvers/clusters';
 import clustersPublic from './resolvers/clusters-public';
 import { type PublicClustersConfigs } from './resolvers/clusters-public.types';
@@ -100,6 +101,12 @@ const dynamicConfigs: {
   >;
   BATCH_ACTIONS_UI_ENABLED: ConfigAsyncResolverDefinition<
     BatchActionsUiEnabledResolverParams,
+    boolean,
+    'request',
+    true
+  >;
+  BATCH_OPERATIONS_API_ENABLED: ConfigAsyncResolverDefinition<
+    undefined,
     boolean,
     'request',
     true
@@ -194,6 +201,11 @@ const dynamicConfigs: {
   },
   BATCH_ACTIONS_UI_ENABLED: {
     resolver: batchActionsUiEnabled,
+    evaluateOn: 'request',
+    isPublic: true,
+  },
+  BATCH_OPERATIONS_API_ENABLED: {
+    resolver: batchOperationsApiEnabled,
     evaluateOn: 'request',
     isPublic: true,
   },

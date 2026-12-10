@@ -45,6 +45,7 @@ const mockResolvedConfigValues: LoadedConfigResolvedValues = {
   WORKFLOW_HOME_ENABLED: false,
   ARCHIVAL_DEFAULT_SEARCH_ENABLED: false,
   BATCH_ACTIONS_UI_ENABLED: false,
+  BATCH_OPERATIONS_API_ENABLED: false,
   FAILOVER_HISTORY_ENABLED: false,
   SCHEDULE_ACTIONS_ENABLED: {
     pause: 'ENABLED',
