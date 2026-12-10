@@ -193,6 +193,107 @@ describe(MultiSelectMenu.name, () => {
     expect(selectAllCheckbox).toBeChecked();
     expect(selectAllCheckbox).not.toBePartiallyChecked();
   });
+
+  it('commits pending selection when the menu unmounts', async () => {
+    const { user, mockOnChangeValues, unmount } = setup({ values: [] });
+
+    await user.click(screen.getByLabelText('Option 1'));
+    unmount();
+
+    expect(mockOnChangeValues).toHaveBeenCalledTimes(1);
+    expect(mockOnChangeValues).toHaveBeenCalledWith(['opt1']);
+  });
+
+  it('does not commit when the menu unmounts without pending changes', () => {
+    const { mockOnChangeValues, unmount } = setup({ values: ['opt1'] });
+
+    unmount();
+
+    expect(mockOnChangeValues).not.toHaveBeenCalled();
+  });
+
+  it('does not commit again when the menu unmounts after Apply', async () => {
+    const { user, mockOnChangeValues, unmount } = setup({ values: ['opt1'] });
+
+    await user.click(screen.getByLabelText('Option 2'));
+    await user.click(screen.getByRole('button', { name: 'Apply' }));
+
+    expect(mockOnChangeValues).toHaveBeenCalledTimes(1);
+    expect(mockOnChangeValues).toHaveBeenCalledWith(['opt1', 'opt2']);
+
+    unmount();
+
+    expect(mockOnChangeValues).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not commit when the menu unmounts after Cancel', async () => {
+    const { user, mockOnChangeValues, unmount } = setup({ values: ['opt1'] });
+
+    await user.click(screen.getByLabelText('Option 2'));
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    unmount();
+
+    expect(mockOnChangeValues).not.toHaveBeenCalled();
+  });
+
+  it('does not commit when the selection is reverted before unmount', async () => {
+    const { user, mockOnChangeValues, unmount } = setup({ values: ['opt1'] });
+
+    await user.click(screen.getByLabelText('Option 2'));
+    await user.click(screen.getByLabelText('Option 2'));
+    unmount();
+
+    expect(mockOnChangeValues).not.toHaveBeenCalled();
+  });
+
+  it('keeps pending selection when rerendered with equal values in a new array', async () => {
+    const values = ['opt1'];
+    const { user, mockOnChangeValues, mockOnCloseMenu, rerender } = setup({
+      values,
+    });
+
+    await user.click(screen.getByLabelText('Option 2'));
+    expect(screen.getByLabelText('Option 2')).toBeChecked();
+
+    rerender(
+      <MultiSelectMenu
+        values={[...values]}
+        options={MOCK_OPTIONS}
+        onChangeValues={mockOnChangeValues}
+        onCloseMenu={mockOnCloseMenu}
+      />
+    );
+
+    expect(screen.getByLabelText('Option 1')).toBeChecked();
+    expect(screen.getByLabelText('Option 2')).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Apply' })).toBeEnabled();
+    expect(mockOnChangeValues).not.toHaveBeenCalled();
+  });
+
+  it('resets pending selection when rerendered with different values', async () => {
+    const { user, mockOnChangeValues, mockOnCloseMenu, rerender } = setup({
+      values: ['opt1'],
+    });
+
+    await user.click(screen.getByLabelText('Option 2'));
+    expect(screen.getByRole('button', { name: 'Apply' })).toBeEnabled();
+
+    rerender(
+      <MultiSelectMenu
+        values={['opt3']}
+        options={MOCK_OPTIONS}
+        onChangeValues={mockOnChangeValues}
+        onCloseMenu={mockOnCloseMenu}
+      />
+    );
+
+    expect(screen.getByLabelText('Option 1')).not.toBeChecked();
+    expect(screen.getByLabelText('Option 2')).not.toBeChecked();
+    expect(screen.getByLabelText('Option 3')).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled();
+    expect(mockOnChangeValues).not.toHaveBeenCalled();
+  });
 });
 
 function setup({
@@ -206,7 +307,7 @@ function setup({
   const mockOnCloseMenu = jest.fn();
   const user = userEvent.setup();
 
-  render(
+  const { unmount, rerender } = render(
     <MultiSelectMenu
       values={values}
       options={options}
@@ -215,5 +316,5 @@ function setup({
     />
   );
 
-  return { user, mockOnChangeValues, mockOnCloseMenu };
+  return { user, mockOnChangeValues, mockOnCloseMenu, unmount, rerender };
 }
