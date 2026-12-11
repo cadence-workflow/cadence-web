@@ -1,8 +1,4 @@
 'use client';
-import { useMemo } from 'react';
-
-import { type Config } from '@markdoc/markdoc';
-
 import { markdocConfig } from './markdoc-schema';
 import MarkdownContent from './markdown-content/markdown-content';
 import MarkdownContextProvider from './markdown-context-provider/markdown-context-provider';
@@ -17,8 +13,6 @@ export default function Markdown({
   workflowId,
   runId,
   onActionSuccess,
-  extraTags,
-  extraComponents,
 }: Props) {
   let normalizedContent = markdown || '';
 
@@ -54,19 +48,6 @@ export default function Markdown({
     normalizedContent = normalizedContent.trim();
   }
 
-  const mergedConfig = useMemo<Config>(
-    () => ({
-      ...markdocConfig,
-      tags: { ...markdocConfig.tags, ...extraTags },
-    }),
-    [extraTags]
-  );
-
-  const mergedComponents = useMemo(
-    () => ({ ...markdocComponents, ...extraComponents }),
-    [extraComponents]
-  );
-
   return (
     <MarkdownContextProvider
       domain={domain}
@@ -78,8 +59,8 @@ export default function Markdown({
       <styled.ViewContainer>
         <MarkdownContent
           content={normalizedContent}
-          config={mergedConfig}
-          components={mergedComponents}
+          config={markdocConfig}
+          components={markdocComponents}
         />
       </styled.ViewContainer>
     </MarkdownContextProvider>

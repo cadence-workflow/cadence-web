@@ -10,15 +10,15 @@ import useWorkflowsListColumns from '@/views/shared/workflows-list/hooks/use-wor
 import WorkflowsList from '@/views/shared/workflows-list/workflows-list';
 
 import getMarkdocWorkflowsListColumns from './helpers/get-markdoc-workflows-list-columns';
-import { MARKDOC_WORKFLOWS_LIST_MAX_HEIGHT } from './markdoc-workflows-list.constants';
-import { type ContentProps } from './markdoc-workflows-list.types';
+import { MARKDOC_WORKFLOWS_LIST_MAX_HEIGHT } from './markdoc-workflows-list-content.constants';
+import { type Props } from './markdoc-workflows-list-content.types';
 
 export default function MarkdocWorkflowsListContent({
   query,
   columns,
   domain,
   cluster,
-}: ContentProps) {
+}: Props) {
   const { availableColumns } = useWorkflowsListColumns({ domain, cluster });
 
   const visibleColumns = useMemo(

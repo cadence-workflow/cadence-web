@@ -36,7 +36,7 @@ jest.mock('../workflow-home-empty/workflow-home-empty', () =>
 );
 
 const mockMarkdownProps = jest.fn();
-jest.mock('@/views/shared/cadence-markdown/cadence-markdown', () =>
+jest.mock('@/views/shared/markdown/markdown', () =>
   jest.fn((props) => {
     mockMarkdownProps(props);
     return <div>Mock Markdown: {props.markdown}</div>;

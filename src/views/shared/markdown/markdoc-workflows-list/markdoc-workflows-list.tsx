@@ -2,9 +2,10 @@
 import React, { useContext } from 'react';
 
 import ErrorPanel from '@/components/error-panel/error-panel';
-import { MarkdownContext } from '@/views/shared/markdown/markdown-context-provider/markdown-context-provider';
 
-import MarkdocWorkflowsListContent from './markdoc-workflows-list-content';
+import MarkdocWorkflowsListContent from '../markdoc-workflows-list-content/markdoc-workflows-list-content';
+import { MarkdownContext } from '../markdown-context-provider/markdown-context-provider';
+
 import { type Props } from './markdoc-workflows-list.types';
 
 export default function MarkdocWorkflowsList({

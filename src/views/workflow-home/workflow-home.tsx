@@ -5,7 +5,7 @@ import ErrorPanel from '@/components/error-panel/error-panel';
 import PageSection from '@/components/page-section/page-section';
 import SectionLoadingIndicator from '@/components/section-loading-indicator/section-loading-indicator';
 import useSuspenseConfigValue from '@/hooks/use-config-value/use-suspense-config-value';
-import CadenceMarkdown from '@/views/shared/cadence-markdown/cadence-markdown';
+import Markdown from '@/views/shared/markdown/markdown';
 
 import useDescribeWorkflow from '../workflow-page/hooks/use-describe-workflow/use-describe-workflow';
 
@@ -122,7 +122,7 @@ export default function WorkflowHome({ params }: Props) {
             />
           </PageSection>
           <PageSection>
-            <CadenceMarkdown
+            <Markdown
               markdown={content.content}
               domain={domain}
               cluster={cluster}
