@@ -1,4 +1,5 @@
 export type UseTerminateBatchActionParams = {
+  domain: string;
   cluster: string;
   workflowId: string;
   onSuccess?: () => void;

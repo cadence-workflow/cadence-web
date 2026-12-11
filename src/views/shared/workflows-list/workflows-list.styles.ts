@@ -3,6 +3,11 @@ import { styled as createStyled, type Theme } from 'baseui';
 export const styled = {
   ScrollArea: createStyled('div', {
     position: 'relative',
+    // The sticky header below uses a local z-index. Making this element a
+    // stacking context keeps that z-index from being compared at the root
+    // level, where it would otherwise win over baseui's modal layer (the
+    // layer has `z-index: auto` because `BaseProvider` sets none).
+    zIndex: 0,
   }),
   Container: createStyled<'div', { $maxHeight?: string }>(
     'div',
