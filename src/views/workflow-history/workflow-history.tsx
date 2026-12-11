@@ -491,6 +491,7 @@ export default function WorkflowHistory({ params }: Props) {
         eventGroupsEntries={filteredEventGroupsEntries}
         workflowStartTimeMs={workflowStartTimeMs}
         workflowCloseTimeMs={workflowCloseTimeMs}
+        workflowCloseStatus={workflowExecutionInfo?.closeStatus}
         selectedEventId={queryParams.historySelectedEventId}
         onClickShowInTable={scrollToTableEvent}
         decodedPageUrlParams={decodedParams}

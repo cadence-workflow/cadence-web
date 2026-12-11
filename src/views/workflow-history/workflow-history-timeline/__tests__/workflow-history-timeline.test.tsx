@@ -4,6 +4,7 @@ import { VirtuosoMockContext } from 'react-virtuoso';
 
 import { render, screen, userEvent, within } from '@/test-utils/rtl';
 
+import { type WorkflowExecutionCloseStatus } from '@/__generated__/proto-ts/uber/cadence/api/v1/WorkflowExecutionCloseStatus';
 import {
   mockActivityEventGroup,
   mockChildWorkflowEventGroup,
@@ -41,8 +42,17 @@ jest.mock(
   '../../workflow-history-event-status-badge/workflow-history-event-status-badge',
   () =>
     jest.fn(
-      (props: { status: string; statusText?: string; isLoading?: boolean }) => (
-        <div data-testid="status-badge" data-status={props.status}>
+      (props: {
+        status: string;
+        statusText?: string;
+        isLoading?: boolean;
+        workflowCloseStatus?: string | null;
+      }) => (
+        <div
+          data-testid="status-badge"
+          data-status={props.status}
+          data-workflow-close-status={props.workflowCloseStatus ?? undefined}
+        >
           {props.isLoading ? 'Loading' : props.status}
         </div>
       )
@@ -145,6 +155,20 @@ describe(WorkflowHistoryTimeline.name, () => {
     const statusBadge = screen.getByTestId('status-badge');
     expect(statusBadge).toBeInTheDocument();
     expect(statusBadge).toHaveAttribute('data-status', 'COMPLETED');
+  });
+
+  it('passes the workflow close status to the status badges', () => {
+    setup({
+      eventGroupsEntries: [['group1', mockActivityEventGroup]],
+      workflowStartTimeMs: mockNow - 1000000,
+      workflowCloseTimeMs: mockNow,
+      workflowCloseStatus: 'WORKFLOW_EXECUTION_CLOSE_STATUS_COMPLETED',
+    });
+
+    expect(screen.getByTestId('status-badge')).toHaveAttribute(
+      'data-workflow-close-status',
+      'WORKFLOW_EXECUTION_CLOSE_STATUS_COMPLETED'
+    );
   });
 
   it('should render striped pattern for running groups', () => {
@@ -297,6 +321,7 @@ function setup({
   eventGroupsEntries,
   workflowStartTimeMs,
   workflowCloseTimeMs,
+  workflowCloseStatus,
   onClickShowInTable = jest.fn(),
   decodedPageUrlParams = {
     domain: 'test-domain',
@@ -309,6 +334,7 @@ function setup({
   eventGroupsEntries: Array<EventGroupEntry>;
   workflowStartTimeMs: number;
   workflowCloseTimeMs?: number | null;
+  workflowCloseStatus?: WorkflowExecutionCloseStatus | null;
   onClickShowInTable?: (eventId: string) => void;
   decodedPageUrlParams?: {
     domain: string;
@@ -328,6 +354,7 @@ function setup({
         eventGroupsEntries={eventGroupsEntries}
         workflowStartTimeMs={workflowStartTimeMs}
         workflowCloseTimeMs={workflowCloseTimeMs}
+        workflowCloseStatus={workflowCloseStatus}
         onClickShowInTable={onClickShowInTable}
         decodedPageUrlParams={decodedPageUrlParams}
         virtuosoRef={virtuosoRef}

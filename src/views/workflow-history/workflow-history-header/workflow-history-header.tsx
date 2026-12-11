@@ -25,6 +25,7 @@ export default function WorkflowHistoryHeader({
   eventGroupsEntries,
   workflowStartTimeMs,
   workflowCloseTimeMs,
+  workflowCloseStatus,
   selectedEventId,
   onClickShowInTable,
   decodedPageUrlParams,
@@ -134,6 +135,7 @@ export default function WorkflowHistoryHeader({
                 eventGroupsEntries={eventGroupsEntries}
                 workflowStartTimeMs={workflowStartTimeMs}
                 workflowCloseTimeMs={workflowCloseTimeMs}
+                workflowCloseStatus={workflowCloseStatus}
                 selectedEventId={selectedEventId}
                 onClickShowInTable={onClickShowInTable}
                 decodedPageUrlParams={decodedPageUrlParams}
