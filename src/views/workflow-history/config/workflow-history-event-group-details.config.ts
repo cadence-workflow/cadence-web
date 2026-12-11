@@ -23,6 +23,16 @@ const workflowHistoryEventGroupDetailsConfig = [
     hide: () => true,
   },
   {
+    name: 'Cluster attribute scope label',
+    pathRegex: 'activeClusterSelectionPolicy\\.clusterAttribute\\.scope$',
+    getLabel: () => 'Scope',
+  },
+  {
+    name: 'Cluster attribute name label',
+    pathRegex: 'activeClusterSelectionPolicy\\.clusterAttribute\\.name$',
+    getLabel: () => 'Name',
+  },
+  {
     name: 'Not set placeholder',
     customMatcher: ({ value, path }) => {
       return (
