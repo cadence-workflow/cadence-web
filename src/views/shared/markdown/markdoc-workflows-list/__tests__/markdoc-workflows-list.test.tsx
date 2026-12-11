@@ -9,12 +9,14 @@ jest.mock('@/components/error-panel/error-panel', () =>
   jest.fn(({ message }: { message: string }) => <div>{message}</div>)
 );
 
-jest.mock('../markdoc-workflows-list-content', () =>
-  jest.fn(({ query, columns, domain, cluster }) => (
-    <div>
-      Mock content: {query} {columns ?? 'no-columns'} {domain} {cluster}
-    </div>
-  ))
+jest.mock(
+  '../../markdoc-workflows-list-content/markdoc-workflows-list-content',
+  () =>
+    jest.fn(({ query, columns, domain, cluster }) => (
+      <div>
+        Mock content: {query} {columns ?? 'no-columns'} {domain} {cluster}
+      </div>
+    ))
 );
 
 describe(MarkdocWorkflowsList.name, () => {

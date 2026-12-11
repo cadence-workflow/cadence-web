@@ -24,6 +24,14 @@ jest.mock(
   () => MockSignalButton
 );
 
+jest.mock(
+  '@/views/shared/markdown/markdoc-workflows-list/markdoc-workflows-list',
+  () =>
+    function MockWorkflowsList({ query }: { query: string }) {
+      return <div data-testid="workflows-list">{query}</div>;
+    }
+);
+
 const { colors } = createTheme(themeLight);
 
 describe('Markdown with Markdoc', () => {
@@ -317,25 +325,14 @@ Use \`code\` here.`;
     });
   });
 
-  it('renders extra tags through extra components', () => {
-    function Greeting({ name }: { name: string }) {
-      return <span data-testid="greeting">Hello {name}</span>;
-    }
+  it('renders a workflows tag as the workflows list', () => {
     render(
-      <Markdown
-        markdown={'{% greeting name="Cadence" /%}'}
-        extraTags={{
-          greeting: {
-            render: 'Greeting',
-            selfClosing: true,
-            attributes: { name: { type: String } },
-          },
-        }}
-        extraComponents={{ Greeting }}
-      />
+      <Markdown markdown={'{% workflows query="WorkflowType = \'x\'" /%}'} />
     );
 
-    expect(screen.getByTestId('greeting')).toHaveTextContent('Hello Cadence');
+    expect(screen.getByTestId('workflows-list')).toHaveTextContent(
+      "WorkflowType = 'x'"
+    );
   });
 
   it('renders a style tag with hue names', () => {

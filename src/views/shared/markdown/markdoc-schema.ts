@@ -7,6 +7,7 @@ import { imageSchema } from './image/image.markdoc';
 import { inlineCodeMarkdocSchema } from './inline-code/inline-code.markdoc';
 import { inputFieldMarkdocSchema } from './input-field/input-field.markdoc';
 import { listMarkdocSchema } from './list/list.markdoc';
+import { workflowsListMarkdocSchema } from './markdoc-workflows-list/markdoc-workflows-list.markdoc';
 import { signalButtonMarkdocSchema } from './signal-button/signal-button.markdoc';
 import { startWorkflowButtonMarkdocSchema } from './start-workflow-button/start-workflow-button.markdoc';
 import { styleMarkdocSchema } from './style/style.markdoc';
@@ -19,6 +20,7 @@ export const markdocConfig: Config = {
     image: imageSchema,
     br: brSchema,
     style: styleMarkdocSchema,
+    workflows: workflowsListMarkdocSchema,
   },
   nodes: {
     // Standard HTML nodes
