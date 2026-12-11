@@ -3,6 +3,8 @@ import React, { useMemo } from 'react';
 
 import CopyTextButton from '@/components/copy-text-button/copy-text-button';
 import PrettyJson from '@/components/pretty-json/pretty-json';
+import { type PrettyJsonValue } from '@/components/pretty-json/pretty-json.types';
+import formatDiagnosticsNestedDurations from '@/utils/data-formatters/format-diagnostics-nested-durations';
 import losslessJsonStringify from '@/utils/lossless-json-stringify';
 
 import {
@@ -16,6 +18,11 @@ export default function WorkflowHistoryEventDiagnosticsJson({ value }: Props) {
     return losslessJsonStringify(value, null, '\t');
   }, [value]);
 
+  const displayValue = useMemo(
+    () => formatDiagnosticsNestedDurations(value),
+    [value]
+  );
+
   return (
     <styled.JsonViewWrapper>
       <styled.JsonViewContainer>
@@ -25,7 +32,7 @@ export default function WorkflowHistoryEventDiagnosticsJson({ value }: Props) {
             overrides={overrides.copyButton}
           />
         </styled.JsonViewHeader>
-        <PrettyJson json={value} />
+        <PrettyJson json={displayValue as PrettyJsonValue} />
       </styled.JsonViewContainer>
     </styled.JsonViewWrapper>
   );
