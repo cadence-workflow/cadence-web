@@ -4,7 +4,7 @@ import { useContext, useEffect } from 'react';
 import { FormControl } from 'baseui/form-control';
 import { Input } from 'baseui/input';
 
-import { MarkdownContext } from '../../markdown-context-provider/markdown-context-provider';
+import { MarkdownContext } from '../markdown-context-provider/markdown-context-provider';
 
 import { overrides } from './input-field.styles';
 import { type InputFieldProps } from './input-field.types';

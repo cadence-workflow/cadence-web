@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 
-import Markdown from '@/components/markdown/markdown';
+import Markdown from '@/views/shared/markdown/markdown';
 
 import {
   CADENCE_MARKDOC_COMPONENTS,

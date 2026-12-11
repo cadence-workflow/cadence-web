@@ -2,8 +2,8 @@ import { HttpResponse } from 'msw';
 
 import { render, screen, userEvent, waitFor } from '@/test-utils/rtl';
 
-import { MarkdownContext } from '../../../markdown-context-provider/markdown-context-provider';
-import { type MarkdownContextType } from '../../../markdown-context-provider/markdown-context-provider.types';
+import { MarkdownContext } from '../../markdown-context-provider/markdown-context-provider';
+import { type MarkdownContextType } from '../../markdown-context-provider/markdown-context-provider.types';
 import StartWorkflowButton from '../start-workflow-button';
 import { type StartWorkflowButtonProps } from '../start-workflow-button.types';
 

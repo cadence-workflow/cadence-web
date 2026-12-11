@@ -1,6 +1,6 @@
 import { render, screen, userEvent } from '@/test-utils/rtl';
 
-import MarkdownContextProvider from '../../../markdown-context-provider/markdown-context-provider';
+import MarkdownContextProvider from '../../markdown-context-provider/markdown-context-provider';
 import InputField from '../input-field';
 import { type InputFieldProps } from '../input-field.types';
 

@@ -2,8 +2,8 @@ import { HttpResponse } from 'msw';
 
 import { render, screen, userEvent, waitFor } from '@/test-utils/rtl';
 
-import { MarkdownContext } from '../../../markdown-context-provider/markdown-context-provider';
-import { type MarkdownContextType } from '../../../markdown-context-provider/markdown-context-provider.types';
+import { MarkdownContext } from '../../markdown-context-provider/markdown-context-provider';
+import { type MarkdownContextType } from '../../markdown-context-provider/markdown-context-provider.types';
 import SignalButton from '../signal-button';
 import { SIGNAL_SUCCESS_NOTIFICATION_DURATION_MS } from '../signal-button.constants';
 import { type SignalButtonProps } from '../signal-button.types';

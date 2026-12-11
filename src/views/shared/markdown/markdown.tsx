@@ -3,10 +3,10 @@ import { useMemo } from 'react';
 
 import { type Config } from '@markdoc/markdoc';
 
-import { markdocComponents } from './markdoc-components';
 import { markdocConfig } from './markdoc-schema';
 import MarkdownContent from './markdown-content/markdown-content';
 import MarkdownContextProvider from './markdown-context-provider/markdown-context-provider';
+import { markdocComponents } from './markdown.constants';
 import { styled } from './markdown.styles';
 import { type Props } from './markdown.types';
 

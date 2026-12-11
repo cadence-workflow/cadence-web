@@ -1,6 +1,6 @@
 import { render, screen } from '@/test-utils/rtl';
 
-import { MarkdownContext } from '@/components/markdown/markdown-context-provider/markdown-context-provider';
+import { MarkdownContext } from '@/views/shared/markdown/markdown-context-provider/markdown-context-provider';
 
 import MarkdocWorkflowsList from '../markdoc-workflows-list';
 import { type Props } from '../markdoc-workflows-list.types';

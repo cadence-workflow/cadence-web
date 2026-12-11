@@ -1,15 +1,15 @@
 import { type Config } from '@markdoc/markdoc';
 
-import { brSchema } from './markdoc-components/br/br.markdoc';
-import { codeBlockMarkdocSchema } from './markdoc-components/code-block/code-block.markdoc';
-import { headingMarkdocSchema } from './markdoc-components/heading/heading.markdoc';
-import { imageSchema } from './markdoc-components/image/image.markdoc';
-import { inlineCodeMarkdocSchema } from './markdoc-components/inline-code/inline-code.markdoc';
-import { inputFieldMarkdocSchema } from './markdoc-components/input-field/input-field.markdoc';
-import { listMarkdocSchema } from './markdoc-components/list/list.markdoc';
-import { signalButtonMarkdocSchema } from './markdoc-components/signal-button/signal-button.markdoc';
-import { startWorkflowButtonMarkdocSchema } from './markdoc-components/start-workflow-button/start-workflow-button.markdoc';
-import { styleMarkdocSchema } from './markdoc-components/style/style.markdoc';
+import { brSchema } from './br/br.markdoc';
+import { codeBlockMarkdocSchema } from './code-block/code-block.markdoc';
+import { headingMarkdocSchema } from './heading/heading.markdoc';
+import { imageSchema } from './image/image.markdoc';
+import { inlineCodeMarkdocSchema } from './inline-code/inline-code.markdoc';
+import { inputFieldMarkdocSchema } from './input-field/input-field.markdoc';
+import { listMarkdocSchema } from './list/list.markdoc';
+import { signalButtonMarkdocSchema } from './signal-button/signal-button.markdoc';
+import { startWorkflowButtonMarkdocSchema } from './start-workflow-button/start-workflow-button.markdoc';
+import { styleMarkdocSchema } from './style/style.markdoc';
 
 export const markdocConfig: Config = {
   tags: {

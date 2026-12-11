@@ -1,5 +1,3 @@
-import { styled } from '../markdown.styles';
-
 import Br from './br/br';
 import CodeBlock from './code-block/code-block';
 import Heading from './heading/heading';
@@ -7,6 +5,7 @@ import Image from './image/image';
 import InlineCode from './inline-code/inline-code';
 import InputField from './input-field/input-field';
 import List from './list/list';
+import { styled } from './markdown.styles';
 import SignalButton from './signal-button/signal-button';
 import StartWorkflowButton from './start-workflow-button/start-workflow-button';
 import Style from './style/style';

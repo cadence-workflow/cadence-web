@@ -8,8 +8,8 @@ import { useSnackbar } from 'baseui/snackbar';
 import losslessJsonStringify from '@/utils/lossless-json-stringify';
 import request from '@/utils/request';
 
-import getMissingFields from '../../helpers/get-missing-fields';
-import { MarkdownContext } from '../../markdown-context-provider/markdown-context-provider';
+import getMissingFields from '../helpers/get-missing-fields';
+import { MarkdownContext } from '../markdown-context-provider/markdown-context-provider';
 
 import { SIGNAL_SUCCESS_NOTIFICATION_DURATION_MS } from './signal-button.constants';
 import { overrides } from './signal-button.styles';
