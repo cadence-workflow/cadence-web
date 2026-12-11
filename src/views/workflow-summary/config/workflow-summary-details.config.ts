@@ -62,6 +62,32 @@ const workflowSummaryDetailsConfig: WorkflowSummaryDetailsConfig[] = [
       firstEvent?.workflowExecutionStartedEventAttributes?.workflowType?.name,
   },
   {
+    key: 'clusterAttribute',
+    getLabel: () => 'Cluster attribute',
+    valueComponent: ({ firstEvent }) => {
+      const attribute =
+        firstEvent?.workflowExecutionStartedEventAttributes
+          ?.activeClusterSelectionPolicy?.clusterAttribute;
+      if (attribute?.scope && attribute.name) {
+        return `Scope: ${attribute.scope}, Name: ${attribute.name}`;
+      }
+    },
+    getCopyText: ({ firstEvent }) => {
+      const attribute =
+        firstEvent?.workflowExecutionStartedEventAttributes
+          ?.activeClusterSelectionPolicy?.clusterAttribute;
+      if (attribute?.scope && attribute.name) {
+        return `Scope: ${attribute.scope}, Name: ${attribute.name}`;
+      }
+    },
+    hide: ({ firstEvent }) => {
+      const attribute =
+        firstEvent?.workflowExecutionStartedEventAttributes
+          ?.activeClusterSelectionPolicy?.clusterAttribute;
+      return !(attribute?.scope && attribute.name);
+    },
+  },
+  {
     key: 'runId',
     getLabel: () => 'Run ID',
     valueComponent: ({ decodedPageUrlParams }) => decodedPageUrlParams.runId,
