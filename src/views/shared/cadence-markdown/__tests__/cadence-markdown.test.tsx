@@ -6,7 +6,7 @@ import {
   CADENCE_MARKDOC_TAGS,
 } from '../cadence-markdown.constants';
 
-jest.mock('@/components/markdown/markdown', () =>
+jest.mock('@/views/shared/markdown/markdown', () =>
   jest.fn(({ markdown, domain, cluster, workflowId, runId }) => (
     <div>
       Markdown Mock: {markdown} {domain} {cluster} {workflowId} {runId}
@@ -27,7 +27,7 @@ describe(CadenceMarkdown.name, () => {
 
   it('supplies the Cadence tags and components', () => {
     setup();
-    const Markdown = jest.requireMock('@/components/markdown/markdown');
+    const Markdown = jest.requireMock('@/views/shared/markdown/markdown');
     expect(Markdown).toHaveBeenCalledWith(
       expect.objectContaining({
         extraTags: CADENCE_MARKDOC_TAGS,

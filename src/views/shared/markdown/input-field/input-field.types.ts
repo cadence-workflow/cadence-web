@@ -1,4 +1,4 @@
-import { type FieldType } from '../../markdown-context-provider/markdown-context-provider.types';
+import { type FieldType } from '../markdown-context-provider/markdown-context-provider.types';
 
 export type InputFieldProps = {
   name: string;

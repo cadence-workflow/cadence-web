@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/nextjs';
 
-import Markdown from '../../markdown';
+import Markdown from '../markdown';
 
 import { STYLE_HUES } from './style.constants';
 
 const meta = {
-  title: 'Components/Markdown/Style',
+  title: 'Views/Shared/Markdown/Style',
   component: Markdown,
   parameters: {
     layout: 'padded',

@@ -1,4 +1,4 @@
-import isStyleHue from '../../helpers/is-style-hue';
+import isStyleHue from '../helpers/is-style-hue';
 
 import { styled } from './style.styles';
 import { type StyleProps } from './style.types';

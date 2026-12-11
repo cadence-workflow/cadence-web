@@ -8,8 +8,8 @@ import { useRouter } from 'next/navigation';
 
 import request from '@/utils/request';
 
-import getMissingFields from '../../helpers/get-missing-fields';
-import { MarkdownContext } from '../../markdown-context-provider/markdown-context-provider';
+import getMissingFields from '../helpers/get-missing-fields';
+import { MarkdownContext } from '../markdown-context-provider/markdown-context-provider';
 
 import { overrides } from './start-workflow-button.styles';
 import { type StartWorkflowButtonProps } from './start-workflow-button.types';

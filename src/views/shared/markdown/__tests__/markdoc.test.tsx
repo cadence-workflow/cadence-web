@@ -4,9 +4,9 @@ import { createTheme } from 'baseui';
 
 import { render, screen, userEvent } from '@/test-utils/rtl';
 
-import Markdown from '@/components/markdown/markdown';
-import { MarkdownContext } from '@/components/markdown/markdown-context-provider/markdown-context-provider';
 import themeLight from '@/config/theme/theme-light.config';
+import Markdown from '@/views/shared/markdown/markdown';
+import { MarkdownContext } from '@/views/shared/markdown/markdown-context-provider/markdown-context-provider';
 
 // Mock the signal button to expose its props and context for assertions.
 function MockSignalButton(props: Record<string, unknown>) {
@@ -20,7 +20,7 @@ function MockSignalButton(props: Record<string, unknown>) {
   );
 }
 jest.mock(
-  '@/components/markdown/markdoc-components/signal-button/signal-button',
+  '@/views/shared/markdown/signal-button/signal-button',
   () => MockSignalButton
 );
 
