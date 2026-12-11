@@ -471,6 +471,12 @@ function setup({
             return HttpResponse.json({ workflowId: 'b-wf', runId: 'b-run' });
           },
         },
+        {
+          path: '/api/config',
+          httpMethod: 'GET',
+          mockOnce: false,
+          httpResolver: async () => HttpResponse.json(false),
+        },
       ] as MSWMocksHandlersProps['endpointsMocks'],
     }
   );

@@ -41,17 +41,6 @@ export default function getQueryResultContent(
       };
     }
 
-    if (
-      props.data.result.cadenceResponseType === 'formattedData' &&
-      props.data.result.format === 'blocks'
-    ) {
-      return {
-        contentType: 'blocks',
-        content: props.data.result.blocks,
-        isError: false,
-      };
-    }
-
     return { contentType: 'json', content: props.data.result, isError: false };
   }
 
