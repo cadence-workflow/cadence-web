@@ -14,7 +14,7 @@ describe('workflowSummaryDetailsConfig cluster attribute', () => {
             : null,
         },
       },
-    }) as Parameters<NonNullable<typeof clusterAttributeConfig>['valueComponent']>[0];
+    }) as any;
 
   it('displays a populated cluster attribute', () => {
     const args = getArgs({ scope: 'region', name: 'us-east-1' });
@@ -36,10 +36,13 @@ describe('workflowSummaryDetailsConfig cluster attribute', () => {
     [{ scope: 'region' }],
     [{ name: 'us-east-1' }],
     [{}],
-  ])('hides the row when the attribute is partially populated: %o', (attribute) => {
-    const args = getArgs(attribute);
+  ])(
+    'hides the row when the attribute is partially populated: %o',
+    (attribute) => {
+      const args = getArgs(attribute);
 
-    expect(clusterAttributeConfig?.hide?.(args)).toBe(true);
-    expect(clusterAttributeConfig?.valueComponent(args)).toBeUndefined();
-  });
+      expect(clusterAttributeConfig?.hide?.(args)).toBe(true);
+      expect(clusterAttributeConfig?.valueComponent(args)).toBeUndefined();
+    }
+  );
 });
