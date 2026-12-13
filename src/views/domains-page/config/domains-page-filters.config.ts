@@ -19,11 +19,11 @@ const domainsPageFiltersConfig: [
   {
     id: 'clusterName',
     filterFunc: (domain, queryParams) =>
-      Boolean(
-        !queryParams.clusterName ||
-          domain.clusters.find((c) => c.clusterName === queryParams.clusterName)
+      !queryParams.clusterNames?.length ||
+      domain.clusters.some(({ clusterName }) =>
+        queryParams.clusterNames?.includes(clusterName)
       ),
-    getValue: (v) => ({ clusterName: v.clusterName }),
+    getValue: (v) => ({ clusterNames: v.clusterNames }),
     formatValue: (v) => v,
     component: DomainsPageFiltersClusterName,
   },

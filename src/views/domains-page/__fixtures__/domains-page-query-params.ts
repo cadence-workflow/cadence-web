@@ -4,7 +4,7 @@ import type domainsPageQueryParamsConfig from '../config/domains-page-query-para
 
 export const mockDomainsPageQueryParamsValues = {
   searchText: '',
-  clusterName: undefined,
+  clusterNames: undefined,
   sortColumn: undefined,
   sortOrder: undefined,
   showDeprecated: false,

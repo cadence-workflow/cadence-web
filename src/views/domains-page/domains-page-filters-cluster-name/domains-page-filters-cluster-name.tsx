@@ -1,18 +1,13 @@
 'use client';
-import React, { useContext } from 'react';
+import React, { useContext, useMemo } from 'react';
 
-import { FormControl } from 'baseui/form-control';
-import { Select } from 'baseui/select';
-
+import MultiSelectFilter from '@/components/multi-select-filter/multi-select-filter';
 import { type PageFilterComponentProps } from '@/components/page-filters/page-filters.types';
 import useStyletronClasses from '@/hooks/use-styletron-classes';
 
 import { DomainsPageContext } from '../domains-page-context-provider/domains-page-context-provider';
 
-import {
-  cssStyles,
-  overrides,
-} from './domains-page-filters-cluster-name.styles';
+import { cssStyles } from './domains-page-filters-cluster-name.styles';
 import { type DomainsPageFiltersClusterNameValue } from './domains-page-filters-cluster-name.types';
 
 function DomainsPageFiltersClusterName({
@@ -24,32 +19,27 @@ function DomainsPageFiltersClusterName({
   const pageCtx = useContext(DomainsPageContext);
   const { CLUSTERS_PUBLIC } = pageCtx.pageConfig;
 
-  const clustersOptions = CLUSTERS_PUBLIC.map(({ clusterName }) => ({
-    label: clusterName,
-    id: clusterName,
-  }));
-
-  const clusterValue = clustersOptions.filter(
-    ({ id }) => id === value.clusterName
+  const clustersLabelMap = useMemo(
+    () =>
+      Object.fromEntries(
+        CLUSTERS_PUBLIC.map(({ clusterName }) => [clusterName, clusterName])
+      ),
+    [CLUSTERS_PUBLIC]
   );
 
   return (
     <div className={cls.selectFilterContainer}>
-      <FormControl overrides={overrides.selectFormControl} label="Clusters">
-        <Select
-          size="compact"
-          value={clusterValue}
-          options={clustersOptions}
-          onChange={(params) =>
-            setValue({
-              clusterName:
-                typeof params.value[0]?.id === 'undefined'
-                  ? undefined
-                  : String(params.value[0]?.id),
-            })
-          }
-        />
-      </FormControl>
+      <MultiSelectFilter<string>
+        label="Clusters"
+        placeholder="Show all clusters"
+        values={value.clusterNames ?? []}
+        onChangeValues={(clusterNames) =>
+          setValue({
+            clusterNames: clusterNames.length > 0 ? clusterNames : undefined,
+          })
+        }
+        optionsLabelMap={clustersLabelMap}
+      />
     </div>
   );
 }
