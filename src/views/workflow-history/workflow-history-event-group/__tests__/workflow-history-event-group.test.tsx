@@ -75,7 +75,10 @@ jest.mock<typeof WorkflowHistoryEventStatusBadge>(
   '../../workflow-history-event-status-badge/workflow-history-event-status-badge',
   () =>
     jest.fn((props) => (
-      <div data-testid="status-badge">
+      <div
+        data-testid="status-badge"
+        data-is-workflow-closed={String(props.isWorkflowClosed)}
+      >
         {props.isLoading ? (
           'Loading'
         ) : (
@@ -160,6 +163,18 @@ describe(WorkflowHistoryEventGroup.name, () => {
   beforeEach(() => {
     jest.restoreAllMocks();
   });
+
+  it.each([true, false])(
+    'passes isWorkflowClosed=%s to the status badge',
+    (isWorkflowClosed) => {
+      setup({ isWorkflowClosed: isWorkflowClosed });
+
+      expect(screen.getByTestId('status-badge')).toHaveAttribute(
+        'data-is-workflow-closed',
+        String(isWorkflowClosed)
+      );
+    }
+  );
 
   it('renders group correctly', () => {
     setup({ eventGroup: mockActivityEventGroupWithMetadata });
@@ -634,6 +649,7 @@ function setup({
   selectedEventId = undefined,
   workflowCloseTimeMs = null,
   workflowCloseStatus = null,
+  isWorkflowClosed,
   workflowIsArchived = false,
   showLoadingMoreEvents = false,
   decodedPageUrlParams = {
@@ -696,6 +712,7 @@ function setup({
       selectedEventId={selectedEventId}
       workflowCloseTimeMs={workflowCloseTimeMs}
       workflowCloseStatus={workflowCloseStatus}
+      isWorkflowClosed={isWorkflowClosed}
       workflowIsArchived={workflowIsArchived}
       showLoadingMoreEvents={showLoadingMoreEvents}
       decodedPageUrlParams={decodedPageUrlParams}

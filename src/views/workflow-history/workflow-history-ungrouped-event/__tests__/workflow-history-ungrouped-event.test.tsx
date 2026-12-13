@@ -90,7 +90,10 @@ jest.mock<typeof WorkflowHistoryEventStatusBadge>(
   '../../workflow-history-event-status-badge/workflow-history-event-status-badge',
   () =>
     jest.fn((props) => (
-      <div data-testid="status-badge">
+      <div
+        data-testid="status-badge"
+        data-is-workflow-closed={String(props.isWorkflowClosed)}
+      >
         {props.isLoading ? (
           'Loading'
         ) : (
@@ -510,6 +513,21 @@ describe(WorkflowHistoryUngroupedEvent.name, () => {
     expect(screen.queryByText('Summary')).not.toBeInTheDocument();
   });
 
+  it.each([true, false])(
+    'passes isWorkflowClosed=%s to the status badge',
+    (isWorkflowClosed) => {
+      setup({
+        eventInfo: createMockEventInfo(),
+        isWorkflowClosed: isWorkflowClosed,
+      });
+
+      expect(screen.getByTestId('status-badge')).toHaveAttribute(
+        'data-is-workflow-closed',
+        String(isWorkflowClosed)
+      );
+    }
+  );
+
   it('renders status badge with correct status', () => {
     const eventInfo = createMockEventInfo();
     setup({ eventInfo });
@@ -579,6 +597,7 @@ function setup({
   },
   workflowIsArchived = false,
   workflowCloseStatus = 'WORKFLOW_EXECUTION_CLOSE_STATUS_INVALID',
+  isWorkflowClosed,
   loadingMoreEvents = false,
   isExpanded = false,
   toggleIsExpanded = jest.fn(),
@@ -645,6 +664,7 @@ function setup({
       workflowCloseStatus={
         workflowCloseStatus ?? 'WORKFLOW_EXECUTION_CLOSE_STATUS_INVALID'
       }
+      isWorkflowClosed={isWorkflowClosed}
       loadingMoreEvents={loadingMoreEvents ?? false}
       isExpanded={isExpanded}
       toggleIsExpanded={mockToggleIsExpanded}

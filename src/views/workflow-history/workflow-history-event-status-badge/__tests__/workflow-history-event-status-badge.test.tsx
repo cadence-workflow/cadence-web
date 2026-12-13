@@ -73,6 +73,15 @@ jest.mock('../../config/workflow-history-event-status-badges.config', () => ({
     WorkflowEventStatus,
     WorkflowHistoryEventStatusBadgeConfig
   >,
+  closedWorkflowPendingStatusBadgeConfig: {
+    icon: ({ size }) => (
+      <span data-testid="icon-closed-pending" data-size={size}>
+        ClosedPendingIcon
+      </span>
+    ),
+    hierarchy: 'secondary',
+    color: 'primary',
+  } satisfies WorkflowHistoryEventStatusBadgeConfig,
 }));
 
 describe(WorkflowHistoryEventStatusBadge.name, () => {
@@ -141,6 +150,62 @@ describe(WorkflowHistoryEventStatusBadge.name, () => {
     expect(badge).toHaveAttribute('data-hierarchy', 'primary');
     expect(badge).toHaveAttribute('data-color', 'accent');
     expect(screen.getByTestId('icon-ongoing')).toBeInTheDocument();
+  });
+
+  it('keeps the ONGOING badge while the workflow is running', () => {
+    setup({
+      status: 'ONGOING',
+      statusText: 'Started',
+      isWorkflowClosed: false,
+    });
+
+    const badge = screen.getByTestId('badge');
+    expect(badge).toHaveAttribute('data-hierarchy', 'primary');
+    expect(badge).toHaveAttribute('data-color', 'accent');
+    expect(screen.getByTestId('icon-ongoing')).toBeInTheDocument();
+    expect(screen.queryByTestId('icon-closed-pending')).not.toBeInTheDocument();
+  });
+
+  it('renders a static pending badge for ONGOING status once the workflow is closed', () => {
+    setup({ status: 'ONGOING', statusText: 'Started', isWorkflowClosed: true });
+
+    const badge = screen.getByTestId('badge');
+    expect(badge).toHaveAttribute('data-hierarchy', 'secondary');
+    expect(badge).toHaveAttribute('data-color', 'primary');
+    expect(screen.getByTestId('icon-closed-pending')).toBeInTheDocument();
+    expect(screen.queryByTestId('icon-ongoing')).not.toBeInTheDocument();
+    expect(screen.getByText('Started')).toBeInTheDocument();
+  });
+
+  it('keeps the WAITING badge while the workflow is running', () => {
+    setup({
+      status: 'WAITING',
+      statusText: 'Waiting',
+      isWorkflowClosed: false,
+    });
+
+    expect(screen.getByTestId('icon-waiting')).toBeInTheDocument();
+    expect(screen.queryByTestId('icon-closed-pending')).not.toBeInTheDocument();
+  });
+
+  it('renders a static pending badge for WAITING status once the workflow is closed', () => {
+    setup({ status: 'WAITING', statusText: 'Waiting', isWorkflowClosed: true });
+
+    expect(screen.getByTestId('icon-closed-pending')).toBeInTheDocument();
+    expect(screen.queryByTestId('icon-waiting')).not.toBeInTheDocument();
+  });
+
+  it('does not change COMPLETED badges once the workflow is closed', () => {
+    setup({
+      status: 'COMPLETED',
+      statusText: 'Completed',
+      isWorkflowClosed: true,
+    });
+
+    const badge = screen.getByTestId('badge');
+    expect(badge).toHaveAttribute('data-hierarchy', 'secondary');
+    expect(badge).toHaveAttribute('data-color', 'positive');
+    expect(screen.getByTestId('icon-completed')).toBeInTheDocument();
   });
 
   it('renders WAITING badge with correct icon, hierarchy, and color', () => {

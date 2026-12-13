@@ -491,6 +491,7 @@ export default function WorkflowHistory({ params }: Props) {
         eventGroupsEntries={filteredEventGroupsEntries}
         workflowStartTimeMs={workflowStartTimeMs}
         workflowCloseTimeMs={workflowCloseTimeMs}
+        isWorkflowClosed={!isWorkflowRunning}
         selectedEventId={queryParams.historySelectedEventId}
         onClickShowInTable={scrollToTableEvent}
         decodedPageUrlParams={decodedParams}
@@ -523,6 +524,7 @@ export default function WorkflowHistory({ params }: Props) {
             toggleIsEventExpanded={toggleIsItemExpanded}
             workflowIsArchived={workflowExecutionInfo?.isArchived || false}
             workflowCloseStatus={workflowExecutionInfo?.closeStatus}
+            isWorkflowClosed={!isWorkflowRunning}
             loadingMoreEvents={false}
             error={error}
             hasMoreEvents={hasNextPage}
@@ -547,6 +549,7 @@ export default function WorkflowHistory({ params }: Props) {
             decodedPageUrlParams={decodedParams}
             reachedEndOfAvailableHistory={reachedEndOfAvailableHistory}
             workflowCloseStatus={workflowExecutionInfo?.closeStatus}
+            isWorkflowClosed={!isWorkflowRunning}
             workflowIsArchived={workflowExecutionInfo?.isArchived || false}
             workflowCloseTimeMs={workflowCloseTimeMs}
             selectedEventId={

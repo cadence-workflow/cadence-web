@@ -50,11 +50,13 @@ jest.mock(
         onReset,
         onClickShowInTimeline,
         animateOnEnter,
+        isWorkflowClosed,
       }) => (
         <div
           data-testid="workflow-history-ungrouped-event"
           data-expanded={isExpanded}
           data-animate-on-enter={animateOnEnter}
+          data-is-workflow-closed={String(isWorkflowClosed)}
           data-event-id={eventInfo.id}
         >
           <button onClick={toggleIsExpanded}>Toggle Event</button>
@@ -154,6 +156,19 @@ describe(WorkflowHistoryUngroupedTable.name, () => {
     expect(screen.getByTestId('has-next-page')).toBeInTheDocument();
   });
 
+  it('should pass isWorkflowClosed to WorkflowHistoryUngroupedEvent', () => {
+    setup({
+      ungroupedEventsInfo: createUngroupedEventsInfo([
+        ['group-1', mockActivityEventGroup],
+      ]),
+      isWorkflowClosed: true,
+    });
+
+    expect(
+      screen.getAllByTestId('workflow-history-ungrouped-event')[0]
+    ).toHaveAttribute('data-is-workflow-closed', 'true');
+  });
+
   it('should pass animateOnEnter for selectedEventId', async () => {
     const ungroupedEventsInfo = createUngroupedEventsInfo([
       ['group-1', mockActivityEventGroup],
@@ -243,6 +258,7 @@ function setup({
     workflowTab: 'history',
   },
   selectedEventId,
+  isWorkflowClosed,
   getIsEventExpanded = jest.fn(() => false),
   toggleIsEventExpanded = jest.fn(),
   resetToDecisionEventId = jest.fn(),
@@ -266,6 +282,7 @@ function setup({
   initialStartIndex?: number;
   decodedPageUrlParams?: WorkflowPageTabsParams;
   selectedEventId?: string;
+  isWorkflowClosed?: boolean;
   getIsEventExpanded?: (eventId: string) => boolean;
   toggleIsEventExpanded?: (eventId: string) => void;
   resetToDecisionEventId?: (decisionEventId: string) => void;
@@ -292,6 +309,7 @@ function setup({
         resetToDecisionEventId={resetToDecisionEventId}
         workflowIsArchived={false}
         workflowCloseStatus={'WORKFLOW_EXECUTION_CLOSE_STATUS_INVALID'}
+        isWorkflowClosed={isWorkflowClosed}
         loadingMoreEvents={false}
         error={error}
         hasMoreEvents={hasMoreEvents}

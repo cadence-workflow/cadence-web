@@ -21,6 +21,7 @@ export type Props = {
   eventGroupsEntries: Array<EventGroupEntry>;
   workflowStartTimeMs: number;
   workflowCloseTimeMs?: number | null;
+  isWorkflowClosed?: boolean;
   selectedEventId?: string;
   onClickShowInTable: (eventId: string) => void;
   decodedPageUrlParams: WorkflowHistoryProps['params'];

@@ -24,8 +24,13 @@ jest.mock(
 );
 
 jest.mock('../../workflow-history-timeline/workflow-history-timeline', () =>
-  jest.fn(() => (
-    <div data-testid="workflow-history-timeline">Mock Timeline</div>
+  jest.fn((props: { isWorkflowClosed?: boolean }) => (
+    <div
+      data-testid="workflow-history-timeline"
+      data-is-workflow-closed={String(props.isWorkflowClosed)}
+    >
+      Mock Timeline
+    </div>
   ))
 );
 
@@ -233,6 +238,23 @@ describe(WorkflowHistoryHeader.name, () => {
 
     expect(screen.getByTestId('workflow-history-timeline')).toBeInTheDocument();
   });
+
+  it.each([true, false])(
+    'passes isWorkflowClosed=%s to the timeline',
+    (isWorkflowClosed) => {
+      setup({
+        workflowStartTimeMs: 1000,
+        isTimelineShown: true,
+        eventGroupsEntries: [['group1', {} as any]],
+        isWorkflowClosed,
+      });
+
+      expect(screen.getByTestId('workflow-history-timeline')).toHaveAttribute(
+        'data-is-workflow-closed',
+        String(isWorkflowClosed)
+      );
+    }
+  );
 
   it('should call setIsTimelineShown when Timeline button is clicked', async () => {
     const { user, mockSetIsTimelineShown } = setup({

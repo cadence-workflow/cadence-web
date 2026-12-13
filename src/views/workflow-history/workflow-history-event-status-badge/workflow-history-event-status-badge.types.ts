@@ -16,4 +16,5 @@ export type Props = {
   status: WorkflowEventStatus;
   statusText?: string;
   isLoading?: boolean;
+  isWorkflowClosed?: boolean;
 };

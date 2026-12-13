@@ -41,8 +41,17 @@ jest.mock(
   '../../workflow-history-event-status-badge/workflow-history-event-status-badge',
   () =>
     jest.fn(
-      (props: { status: string; statusText?: string; isLoading?: boolean }) => (
-        <div data-testid="status-badge" data-status={props.status}>
+      (props: {
+        status: string;
+        statusText?: string;
+        isLoading?: boolean;
+        isWorkflowClosed?: boolean;
+      }) => (
+        <div
+          data-testid="status-badge"
+          data-status={props.status}
+          data-is-workflow-closed={String(props.isWorkflowClosed)}
+        >
           {props.isLoading ? 'Loading' : props.status}
         </div>
       )
@@ -146,6 +155,23 @@ describe(WorkflowHistoryTimeline.name, () => {
     expect(statusBadge).toBeInTheDocument();
     expect(statusBadge).toHaveAttribute('data-status', 'COMPLETED');
   });
+
+  it.each([true, false])(
+    'passes isWorkflowClosed=%s to the status badges',
+    (isWorkflowClosed) => {
+      setup({
+        eventGroupsEntries: [['group1', mockActivityEventGroup]],
+        workflowStartTimeMs: mockNow - 1000000,
+        workflowCloseTimeMs: mockNow,
+        isWorkflowClosed,
+      });
+
+      expect(screen.getByTestId('status-badge')).toHaveAttribute(
+        'data-is-workflow-closed',
+        String(isWorkflowClosed)
+      );
+    }
+  );
 
   it('should render striped pattern for running groups', () => {
     const runningGroup = {
@@ -297,6 +323,7 @@ function setup({
   eventGroupsEntries,
   workflowStartTimeMs,
   workflowCloseTimeMs,
+  isWorkflowClosed,
   onClickShowInTable = jest.fn(),
   decodedPageUrlParams = {
     domain: 'test-domain',
@@ -309,6 +336,7 @@ function setup({
   eventGroupsEntries: Array<EventGroupEntry>;
   workflowStartTimeMs: number;
   workflowCloseTimeMs?: number | null;
+  isWorkflowClosed?: boolean;
   onClickShowInTable?: (eventId: string) => void;
   decodedPageUrlParams?: {
     domain: string;
@@ -328,6 +356,7 @@ function setup({
         eventGroupsEntries={eventGroupsEntries}
         workflowStartTimeMs={workflowStartTimeMs}
         workflowCloseTimeMs={workflowCloseTimeMs}
+        isWorkflowClosed={isWorkflowClosed}
         onClickShowInTable={onClickShowInTable}
         decodedPageUrlParams={decodedPageUrlParams}
         virtuosoRef={virtuosoRef}

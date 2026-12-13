@@ -31,6 +31,7 @@ export default function WorkflowHistoryUngroupedEvent({
   workflowStartTimeMs,
   workflowIsArchived,
   workflowCloseStatus,
+  isWorkflowClosed,
   loadingMoreEvents,
   onReset,
   decodedPageUrlParams,
@@ -95,6 +96,7 @@ export default function WorkflowHistoryUngroupedEvent({
             <WorkflowHistoryEventStatusBadge
               status={eventInfo.eventMetadata.status}
               statusText={eventInfo.eventMetadata.label}
+              isWorkflowClosed={isWorkflowClosed}
             />
           </styled.StatusContainer>
           <div>
