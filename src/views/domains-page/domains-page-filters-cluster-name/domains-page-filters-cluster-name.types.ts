@@ -1,3 +1,3 @@
 export type DomainsPageFiltersClusterNameValue = {
-  clusterName: string | undefined;
+  clusterNames: Array<string> | undefined;
 };
