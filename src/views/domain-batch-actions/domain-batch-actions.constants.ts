@@ -41,6 +41,22 @@ export const BATCH_ACTION_EXECUTION_TIMEOUT_SECONDS = 20 * 365 * 24 * 60 * 60;
 // Signal sent to a running batcher workflow to adjust its RPS on the fly.
 export const BATCH_ACTION_TUNE_SIGNAL_NAME = 'cadence-sys-batch-tune-signal';
 
+// Reason sent when stopping a batch from the UI, as the BatchAPI requires one.
+export const BATCH_ACTION_STOP_REASON = 'Stopped from the cadence-web UI';
+
+// Reading the run ID of a batch right after starting it can fail with a
+// not-found briefly while the new workflow becomes visible, so the lookup
+// query is retried a few times.
+export const BATCH_RUN_LOOKUP_MAX_ATTEMPTS = 3;
+export const BATCH_RUN_LOOKUP_RETRY_DELAY_MS = 300;
+
+// Until the BatchAPI flag has loaded, the UI can't tell which endpoints to
+// use, so writes are refused instead of falling back to the old ones.
+export const BATCH_OPERATIONS_FLAG_LOADING_ERROR =
+  'Batch action settings are still loading. Try again in a moment.';
+export const BATCH_OPERATIONS_FLAG_ERROR =
+  'Batch action settings could not be loaded. Refresh the page and try again.';
+
 export const BATCH_ACTION_DETAIL_REFETCH_INTERVAL = 5000;
 
 // Poll interval for the sidebar list so newly started / status-changed actions

@@ -1,11 +1,15 @@
 'use client';
 
+import { useCallback, useEffect, useState } from 'react';
+
 import { DURATION, useSnackbar } from 'baseui/snackbar';
 import { useRouter } from 'next/navigation';
 import { MdCheckCircle, MdErrorOutline } from 'react-icons/md';
 
 import { overrides } from '../domain-batch-actions.styles';
 
+import useBatchOperationRun from './use-batch-operation-run';
+import { type BatchOperationRun } from './use-batch-operation-run.types';
 import {
   type ConfirmBatchActionHandler,
   type UseConfirmBatchActionParams,
@@ -22,26 +26,61 @@ export default function useConfirmBatchAction({
 } {
   const { enqueue, dequeue } = useSnackbar();
   const router = useRouter();
-  const { mutate: startBatchAction, isPending } = useStartBatchAction({
+  const [startedBatchId, setStartedBatchId] = useState<string | undefined>(
+    undefined
+  );
+  const { mutate: startBatchAction, isPending: isStarting } =
+    useStartBatchAction({ cluster });
+  const batchRun = useBatchOperationRun({
+    domain,
     cluster,
+    batchId: startedBatchId,
   });
+
+  const openBatchActions = useCallback(
+    (run: BatchOperationRun | undefined) => {
+      onSuccess?.();
+      const batchActionsPath = `/domains/${encodeURIComponent(domain)}/${encodeURIComponent(cluster)}/batch-actions`;
+      router.push(
+        run?.runId
+          ? `${batchActionsPath}?baid=${encodeURIComponent(run.runId)}&bawid=${encodeURIComponent(run.workflowId)}`
+          : batchActionsPath
+      );
+      enqueue(
+        {
+          message: run?.runId
+            ? 'Batch action started'
+            : 'Batch action started. It will appear in the list shortly.',
+          startEnhancer: MdCheckCircle,
+        },
+        DURATION.short
+      );
+    },
+    [domain, cluster, onSuccess, router, enqueue]
+  );
+
+  // A BatchAPI start has no run ID yet. Once the lookup settles, open the
+  // batch, or the list when its run ID could not be read.
+  useEffect(() => {
+    if (startedBatchId === undefined || batchRun.isPending) {
+      return;
+    }
+
+    setStartedBatchId(undefined);
+    openBatchActions(batchRun.data);
+  }, [startedBatchId, batchRun.isPending, batchRun.data, openBatchActions]);
 
   const handleConfirm: ConfirmBatchActionHandler = (input) => {
     startBatchAction(
       { domain, ...input },
       {
         onSuccess: (result) => {
-          onSuccess?.();
-          router.push(
-            `/domains/${encodeURIComponent(domain)}/${encodeURIComponent(cluster)}/batch-actions?baid=${encodeURIComponent(result.runId)}&bawid=${encodeURIComponent(result.workflowId)}`
-          );
-          enqueue(
-            {
-              message: 'Batch action started',
-              startEnhancer: MdCheckCircle,
-            },
-            DURATION.short
-          );
+          if ('batchId' in result) {
+            setStartedBatchId(result.batchId);
+            return;
+          }
+
+          openBatchActions(result);
         },
         onError: (err) => {
           enqueue(
@@ -59,5 +98,8 @@ export default function useConfirmBatchAction({
     );
   };
 
-  return { handleConfirm, isPending };
+  return {
+    handleConfirm,
+    isPending: isStarting || startedBatchId !== undefined,
+  };
 }

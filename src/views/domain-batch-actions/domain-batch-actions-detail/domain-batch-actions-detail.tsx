@@ -23,6 +23,7 @@ export default function DomainBatchActionDetail({
   const status = batchAction?.status;
 
   const { terminate, isTerminating } = useTerminateBatchAction({
+    domain,
     cluster,
     workflowId,
   });

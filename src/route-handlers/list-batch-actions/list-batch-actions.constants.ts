@@ -5,6 +5,10 @@ import { type BatchActionStatus } from './list-batch-actions.types';
 export const BATCH_ACTION_BATCHER_DOMAIN = 'cadence-batcher';
 export const BATCH_ACTION_WORKFLOW_TYPE = 'cadence-sys-batch-workflow-v2';
 
+// The BatchAPI names each batch workflow `<prefix><domain>:<batchId>`.
+export const BATCH_OPERATION_WORKFLOW_ID_PREFIX =
+  'cadence-sys-batch-operation:';
+
 export const BATCH_ACTION_DOMAIN_SEARCH_ATTRIBUTE = 'CustomDomain';
 
 export const BATCH_ACTION_STATUS_BY_CLOSE_STATUS: Record<

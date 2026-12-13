@@ -11,7 +11,7 @@ import {
   type CliCommandGroupConfigs,
 } from '../workflow-page-cli-commands-modal.types';
 
-type AllowedMockGroups = 'mockDomain' | 'mockWorkflow';
+type AllowedMockGroups = 'domain' | 'workflow';
 
 let mockParams: Record<string, string> = {
   domain: 'test-domain',
@@ -37,8 +37,8 @@ jest.mock(
   '../../config/workflow-page-cli-commands-groups.config',
   () =>
     [
-      { name: 'mockDomain', title: 'Domain' },
-      { name: 'mockWorkflow', title: 'Workflow' },
+      { name: 'domain', title: 'Domain' },
+      { name: 'workflow', title: 'Workflow' },
     ] as const satisfies CliCommandGroupConfigs<AllowedMockGroups>
 );
 
@@ -50,19 +50,19 @@ jest.mock(
         label: 'List Domains',
         description: 'Displays a list of all domains',
         command: 'cadence --domain {domain-name} list domains',
-        group: 'mockDomain',
+        group: 'domain',
       },
       {
         label: 'Create Domain',
         description: 'Creates a new domain with the specified name',
         command: 'cadence --domain {domain-name} create domain',
-        group: 'mockDomain',
+        group: 'domain',
       },
       {
         label: 'Run workflow',
         command:
           'cadence --domain {domain-name} workflow run -w {workflow-id} -r {run-id}',
-        group: 'mockWorkflow',
+        group: 'workflow',
       },
     ] as const satisfies CliCommandConfigs<AllowedMockGroups>
 );
@@ -102,11 +102,34 @@ describe('WorkflowPageCliCommandsModal', () => {
     });
   });
 
+  it('opens on the Workflow tab when opened from a workflow page', () => {
+    setup({});
+
+    expect(screen.getByRole('tab', { name: 'Workflow' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    expect(screen.getByText('Run workflow')).toBeInTheDocument();
+    expect(screen.queryByText('List Domains')).not.toBeInTheDocument();
+  });
+
+  it('opens on the Domain tab when there is no workflow in the route', () => {
+    mockParams = { domain: 'test-domain', cluster: 'test-cluster' };
+    setup({});
+
+    expect(screen.getByRole('tab', { name: 'Domain' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    expect(screen.getByText('List Domains')).toBeInTheDocument();
+    expect(screen.queryByText('Run workflow')).not.toBeInTheDocument();
+  });
+
   it('displays only commands for the selected tab', async () => {
     const { user } = setup({});
 
-    const previousTab = workflowPageCliCommandsGroupsConfig[0];
-    const newTab = workflowPageCliCommandsGroupsConfig[1];
+    const previousTab = workflowPageCliCommandsGroupsConfig[1];
+    const newTab = workflowPageCliCommandsGroupsConfig[0];
 
     const newTabCommands = workflowPageCliCommandsConfig.filter(
       (cmd) => cmd.group === newTab.name
@@ -137,7 +160,7 @@ describe('WorkflowPageCliCommandsModal', () => {
   it('renders CopyTextButton for each command', () => {
     setup({});
     const initialTabCommands = workflowPageCliCommandsConfig.filter(
-      (cmd) => cmd.group === workflowPageCliCommandsGroupsConfig[0].name
+      (cmd) => cmd.group === 'workflow'
     );
 
     expect(screen.getAllByTestId('copy-text-button').length).toBe(
@@ -145,12 +168,8 @@ describe('WorkflowPageCliCommandsModal', () => {
     );
   });
 
-  it('substitutes all params including workflow and run IDs', async () => {
-    const { user } = setup({});
-
-    // Switch to the workflow tab
-    const workflowTab = workflowPageCliCommandsGroupsConfig[1];
-    await user.click(screen.getByText(workflowTab.title));
+  it('substitutes all params including workflow and run IDs', () => {
+    setup({});
 
     expect(
       screen.getByText((_content, element) => {
@@ -162,14 +181,16 @@ describe('WorkflowPageCliCommandsModal', () => {
     ).toBeInTheDocument();
   });
 
-  it('decodes URL-encoded params before substituting', () => {
+  it('decodes URL-encoded params before substituting', async () => {
     mockParams = {
       domain: 'test%20domain',
       cluster: 'test-cluster',
       workflowId: 'workflow%2Fid',
       runId: 'run%3Aid',
     };
-    setup({});
+    const { user } = setup({});
+
+    await user.click(screen.getByText('Domain'));
 
     expect(
       screen.getByText((_content, element) => {

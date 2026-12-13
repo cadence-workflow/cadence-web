@@ -3,4 +3,5 @@ export type Props = {
   domain: string;
   workflowId: string;
   runId: string;
+  opensInNewTab?: boolean;
 };

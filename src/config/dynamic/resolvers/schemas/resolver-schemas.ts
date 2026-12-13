@@ -106,6 +106,10 @@ const resolverSchemas: ResolverSchemas = {
     }),
     returnType: z.boolean(),
   },
+  BATCH_OPERATIONS_API_ENABLED: {
+    args: z.undefined(),
+    returnType: z.boolean(),
+  },
   FAILOVER_HISTORY_ENABLED: {
     args: z.undefined(),
     returnType: z.boolean(),

@@ -1,10 +1,12 @@
 import { useContext } from 'react';
 
-import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { createTheme } from 'baseui';
+
+import { render, screen, userEvent } from '@/test-utils/rtl';
 
 import Markdown from '@/components/markdown/markdown';
 import { MarkdownContext } from '@/components/markdown/markdown-context-provider/markdown-context-provider';
+import themeLight from '@/config/theme/theme-light.config';
 
 // Mock the signal button to expose its props and context for assertions.
 function MockSignalButton(props: Record<string, unknown>) {
@@ -21,6 +23,8 @@ jest.mock(
   '@/components/markdown/markdoc-components/signal-button/signal-button',
   () => MockSignalButton
 );
+
+const { colors } = createTheme(themeLight);
 
 describe('Markdown with Markdoc', () => {
   it('renders an input-field tag as an input', () => {
@@ -332,6 +336,80 @@ Use \`code\` here.`;
     );
 
     expect(screen.getByTestId('greeting')).toHaveTextContent('Hello Cadence');
+  });
+
+  it('renders a style tag with hue names', () => {
+    render(
+      <Markdown
+        markdown={
+          'Status: {% style color="red" bg="yellow" %}failed{% /style %}'
+        }
+      />
+    );
+
+    expect(screen.getByText('failed')).toHaveStyle({
+      color: colors.tagRedContentSecondary,
+      backgroundColor: colors.tagYellowBackgroundSecondary,
+    });
+  });
+
+  it('renders an inline style tag as a span inside the paragraph', () => {
+    render(
+      <Markdown
+        markdown={'Status: {% style color="red" %}failed{% /style %}'}
+      />
+    );
+
+    const failed = screen.getByText('failed');
+    expect(failed.tagName).toBe('SPAN');
+    expect(failed.parentElement?.tagName).toBe('P');
+  });
+
+  it('renders the text of a style tag with an unknown hue, uncolored', () => {
+    render(
+      <Markdown markdown={'{% style color="crimson" %}plain{% /style %}'} />
+    );
+
+    expect(getComputedStyle(screen.getByText('plain')).color).toBe('');
+  });
+
+  it('lets a nested style tag override the outer color', () => {
+    render(
+      <Markdown
+        markdown={`{% style color="blue" %}
+outer text, {% style color="red" %}inner text{% /style %}, outer again
+{% /style %}`}
+      />
+    );
+
+    const inner = screen.getByText('inner text');
+    const outer = inner.closest('p')?.parentElement;
+    expect(inner).toHaveStyle({
+      color: colors.tagRedContentSecondary,
+    });
+    expect(outer?.tagName).toBe('DIV');
+    expect(outer).toHaveStyle({
+      color: colors.tagBlueContentSecondary,
+    });
+  });
+
+  it('keeps the outer color when a nested style tag only sets a background', () => {
+    render(
+      <Markdown
+        markdown={
+          '{% style color="blue" %}text with {% style bg="yellow" %}highlight{% /style %}{% /style %}'
+        }
+      />
+    );
+
+    const highlight = screen.getByText('highlight');
+    expect(highlight).toHaveStyle({
+      backgroundColor: colors.tagYellowBackgroundSecondary,
+    });
+    expect(getComputedStyle(highlight).color).toBe('');
+    expect(highlight.parentElement).toHaveStyle({
+      color: colors.tagBlueContentSecondary,
+    });
   });
 });
 

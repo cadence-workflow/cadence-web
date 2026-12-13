@@ -55,7 +55,7 @@ export default function WorkflowsList({
 
   return (
     <div>
-      <styled.ScrollArea>
+      <styled.ScrollArea data-testid="workflows-list-scroll-area">
         <styled.Container
           $maxHeight={maxHeight}
           onScroll={

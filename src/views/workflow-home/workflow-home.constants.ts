@@ -17,3 +17,6 @@ export const WORKFLOW_HOME_MESSAGES = {
 
 export const WORKFLOW_HOME_EMPTY_DESCRIPTION =
   'To set one up, follow the guide below to add a home page query handler to your worker code.';
+
+export const WORKFLOW_HOME_GUIDE_URL =
+  'https://cadenceworkflow.io/docs/concepts/workflow-home-page/';

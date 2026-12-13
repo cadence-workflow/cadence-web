@@ -37,6 +37,11 @@ export default function useWorkflowHomeQuery(
     retry: (failureCount, error) =>
       !parseErrorMessageForQueryTypes(error.message) &&
       failureCount < WORKFLOW_HOME_QUERY_MAX_RETRIES,
+    refetchOnWindowFocus: ({ state: { status, error } }) => {
+      if (status === 'success') return true;
+      if (!error) return false;
+      return !parseErrorMessageForQueryTypes(error.message);
+    },
     retryDelay: WORKFLOW_HOME_QUERY_RETRY_DELAY_MS,
   });
 }

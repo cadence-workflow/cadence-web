@@ -1,7 +1,5 @@
-'use client';
 import React, { useMemo } from 'react';
 
-import Blocks from '@/components/blocks/blocks';
 import CopyTextButton from '@/components/copy-text-button/copy-text-button';
 import PrettyJson from '@/components/pretty-json/pretty-json';
 import losslessJsonStringify from '@/utils/lossless-json-stringify';
@@ -37,16 +35,6 @@ export default function WorkflowQueriesResult(props: Props) {
         queryResultContent.content !== undefined && (
           <CadenceMarkdown
             markdown={queryResultContent.content}
-            domain={props.domain}
-            cluster={props.cluster}
-            workflowId={props.workflowId}
-            runId={props.runId}
-          />
-        )}
-      {queryResultContent.contentType === 'blocks' &&
-        queryResultContent.content !== undefined && (
-          <Blocks
-            blocks={queryResultContent.content}
             domain={props.domain}
             cluster={props.cluster}
             workflowId={props.workflowId}

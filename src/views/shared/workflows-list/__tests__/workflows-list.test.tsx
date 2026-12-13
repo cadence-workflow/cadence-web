@@ -150,6 +150,15 @@ describe(WorkflowsList.name, () => {
     ).toHaveLength(2);
   });
 
+  it('keeps the sticky header inside a stacking context so it stays under modals', () => {
+    setup({ maxHeight: '400px' });
+
+    expect(screen.getByTestId('workflows-list-scroll-area')).toHaveStyle({
+      position: 'relative',
+      zIndex: '0',
+    });
+  });
+
   it('passes correct props to TableInfiniteScrollLoader', () => {
     setup({
       hasNextPage: true,
@@ -394,6 +403,7 @@ function setup(
     isFetchingNextPage = false,
     sortParams,
     selection,
+    maxHeight,
   }: Partial<React.ComponentProps<typeof WorkflowsList>> = {},
   providerProps?: PublicProviderProps
 ) {
@@ -410,6 +420,7 @@ function setup(
       isFetchingNextPage={isFetchingNextPage}
       sortParams={sortParams}
       selection={selection}
+      maxHeight={maxHeight}
     />,
     providerProps
   );
