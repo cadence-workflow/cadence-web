@@ -4,7 +4,6 @@ import { VirtuosoMockContext } from 'react-virtuoso';
 
 import { render, screen, userEvent, within } from '@/test-utils/rtl';
 
-import { type WorkflowExecutionCloseStatus } from '@/__generated__/proto-ts/uber/cadence/api/v1/WorkflowExecutionCloseStatus';
 import {
   mockActivityEventGroup,
   mockChildWorkflowEventGroup,
@@ -46,12 +45,12 @@ jest.mock(
         status: string;
         statusText?: string;
         isLoading?: boolean;
-        workflowCloseStatus?: string | null;
+        isWorkflowClosed?: boolean;
       }) => (
         <div
           data-testid="status-badge"
           data-status={props.status}
-          data-workflow-close-status={props.workflowCloseStatus ?? undefined}
+          data-is-workflow-closed={String(props.isWorkflowClosed)}
         >
           {props.isLoading ? 'Loading' : props.status}
         </div>
@@ -157,19 +156,22 @@ describe(WorkflowHistoryTimeline.name, () => {
     expect(statusBadge).toHaveAttribute('data-status', 'COMPLETED');
   });
 
-  it('passes the workflow close status to the status badges', () => {
-    setup({
-      eventGroupsEntries: [['group1', mockActivityEventGroup]],
-      workflowStartTimeMs: mockNow - 1000000,
-      workflowCloseTimeMs: mockNow,
-      workflowCloseStatus: 'WORKFLOW_EXECUTION_CLOSE_STATUS_COMPLETED',
-    });
+  it.each([true, false])(
+    'passes isWorkflowClosed=%s to the status badges',
+    (isWorkflowClosed) => {
+      setup({
+        eventGroupsEntries: [['group1', mockActivityEventGroup]],
+        workflowStartTimeMs: mockNow - 1000000,
+        workflowCloseTimeMs: mockNow,
+        isWorkflowClosed,
+      });
 
-    expect(screen.getByTestId('status-badge')).toHaveAttribute(
-      'data-workflow-close-status',
-      'WORKFLOW_EXECUTION_CLOSE_STATUS_COMPLETED'
-    );
-  });
+      expect(screen.getByTestId('status-badge')).toHaveAttribute(
+        'data-is-workflow-closed',
+        String(isWorkflowClosed)
+      );
+    }
+  );
 
   it('should render striped pattern for running groups', () => {
     const runningGroup = {
@@ -321,7 +323,7 @@ function setup({
   eventGroupsEntries,
   workflowStartTimeMs,
   workflowCloseTimeMs,
-  workflowCloseStatus,
+  isWorkflowClosed,
   onClickShowInTable = jest.fn(),
   decodedPageUrlParams = {
     domain: 'test-domain',
@@ -334,7 +336,7 @@ function setup({
   eventGroupsEntries: Array<EventGroupEntry>;
   workflowStartTimeMs: number;
   workflowCloseTimeMs?: number | null;
-  workflowCloseStatus?: WorkflowExecutionCloseStatus | null;
+  isWorkflowClosed?: boolean;
   onClickShowInTable?: (eventId: string) => void;
   decodedPageUrlParams?: {
     domain: string;
@@ -354,7 +356,7 @@ function setup({
         eventGroupsEntries={eventGroupsEntries}
         workflowStartTimeMs={workflowStartTimeMs}
         workflowCloseTimeMs={workflowCloseTimeMs}
-        workflowCloseStatus={workflowCloseStatus}
+        isWorkflowClosed={isWorkflowClosed}
         onClickShowInTable={onClickShowInTable}
         decodedPageUrlParams={decodedPageUrlParams}
         virtuosoRef={virtuosoRef}

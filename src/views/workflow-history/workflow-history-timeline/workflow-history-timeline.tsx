@@ -41,7 +41,7 @@ export default function WorkflowHistoryTimeline({
   eventGroupsEntries,
   workflowStartTimeMs,
   workflowCloseTimeMs,
-  workflowCloseStatus,
+  isWorkflowClosed,
   onClickShowInTable,
   decodedPageUrlParams,
   virtuosoRef,
@@ -186,7 +186,7 @@ export default function WorkflowHistoryTimeline({
                 <styled.LabelText>{row.label}</styled.LabelText>
                 <WorkflowHistoryEventStatusBadge
                   status={row.status}
-                  workflowCloseStatus={workflowCloseStatus}
+                  isWorkflowClosed={isWorkflowClosed}
                 />
               </styled.LabelCell>
               <styled.TimelineCell>

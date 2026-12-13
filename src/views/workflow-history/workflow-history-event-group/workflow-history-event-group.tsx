@@ -27,6 +27,7 @@ export default function WorkflowHistoryEventGroup({
   selectedEventId,
   workflowCloseTimeMs,
   workflowCloseStatus,
+  isWorkflowClosed,
   workflowIsArchived,
   showLoadingMoreEvents,
   decodedPageUrlParams,
@@ -116,7 +117,7 @@ export default function WorkflowHistoryEventGroup({
               status={status}
               statusText={eventsMetadata.at(-1)?.label}
               isLoading={showLoadingMoreEvents}
-              workflowCloseStatus={workflowCloseStatus}
+              isWorkflowClosed={isWorkflowClosed}
             />
           </styled.StatusContainer>
           <div>{timeMs ? formatDate(timeMs) : null}</div>

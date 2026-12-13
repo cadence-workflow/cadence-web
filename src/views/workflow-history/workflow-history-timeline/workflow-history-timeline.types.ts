@@ -1,7 +1,5 @@
 import { type VirtuosoHandle } from 'react-virtuoso';
 
-import { type WorkflowExecutionCloseStatus } from '@/__generated__/proto-ts/uber/cadence/api/v1/WorkflowExecutionCloseStatus';
-
 import { type EventGroupCategory } from '../workflow-history-filters-menu/workflow-history-filters-menu.types';
 import {
   type HistoryEventsGroup,
@@ -23,7 +21,7 @@ export type Props = {
   eventGroupsEntries: Array<EventGroupEntry>;
   workflowStartTimeMs: number;
   workflowCloseTimeMs?: number | null;
-  workflowCloseStatus?: WorkflowExecutionCloseStatus | null;
+  isWorkflowClosed?: boolean;
   selectedEventId?: string;
   onClickShowInTable: (eventId: string) => void;
   decodedPageUrlParams: WorkflowHistoryProps['params'];

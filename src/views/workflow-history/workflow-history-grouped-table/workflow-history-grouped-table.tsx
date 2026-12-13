@@ -14,6 +14,7 @@ export default function WorkflowHistoryGroupedTable({
   decodedPageUrlParams,
   reachedEndOfAvailableHistory,
   workflowCloseStatus,
+  isWorkflowClosed,
   workflowIsArchived,
   workflowCloseTimeMs,
   selectedEventId,
@@ -66,6 +67,7 @@ export default function WorkflowHistoryGroupedTable({
             decodedPageUrlParams={decodedPageUrlParams}
             selectedEventId={selectedEventId}
             workflowCloseStatus={workflowCloseStatus}
+            isWorkflowClosed={isWorkflowClosed}
             workflowIsArchived={workflowIsArchived}
             workflowCloseTimeMs={workflowCloseTimeMs}
             onReset={() => {

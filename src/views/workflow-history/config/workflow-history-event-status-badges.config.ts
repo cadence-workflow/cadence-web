@@ -41,9 +41,9 @@ const workflowHistoryEventStatusBadgesConfig = {
   WorkflowHistoryEventStatusBadgeConfig
 >;
 
-// Static, neutral badge for ONGOING events after the workflow has closed,
-// so the badge no longer suggests that work is still progressing
-export const closedWorkflowOngoingStatusBadgeConfig = {
+// Static, neutral badge for ONGOING and WAITING events after the workflow has
+// closed, so the badge no longer suggests that work is still progressing
+export const closedWorkflowPendingStatusBadgeConfig = {
   icon: MdOutlinePending,
   hierarchy: 'secondary',
   color: 'primary',

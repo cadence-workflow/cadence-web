@@ -23,6 +23,7 @@ export type Props = {
   // Workflow state props
   workflowIsArchived: boolean;
   workflowCloseStatus: WorkflowExecutionCloseStatus | null | undefined;
+  isWorkflowClosed?: boolean;
   loadingMoreEvents: boolean;
 
   // React Query props

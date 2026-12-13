@@ -46,11 +46,16 @@ jest.mock(
       ({
         eventGroup,
         selectedEventId,
+        isWorkflowClosed,
       }: {
         eventGroup: HistoryEventsGroup;
         selectedEventId?: string;
+        isWorkflowClosed?: boolean;
       }) => (
-        <div data-testid="workflow-history-event-group">
+        <div
+          data-testid="workflow-history-event-group"
+          data-is-workflow-closed={String(isWorkflowClosed)}
+        >
           {JSON.stringify(eventGroup)}
           {selectedEventId && (
             <div data-testid="selected-event-id">{selectedEventId}</div>
@@ -134,6 +139,18 @@ describe(WorkflowHistoryGroupedTable.name, () => {
 
     expect(screen.queryByTestId('selected-event-id')).not.toBeInTheDocument();
   });
+
+  it('should pass isWorkflowClosed to WorkflowHistoryEventGroup', () => {
+    setup({
+      eventGroupsById: [['group-1', mockActivityEventGroup]],
+      isWorkflowClosed: true,
+    });
+
+    expect(screen.getByTestId('workflow-history-event-group')).toHaveAttribute(
+      'data-is-workflow-closed',
+      'true'
+    );
+  });
 });
 
 function setup({
@@ -153,6 +170,7 @@ function setup({
   },
   reachedEndOfAvailableHistory = false,
   workflowCloseStatus = null,
+  isWorkflowClosed,
   workflowIsArchived = false,
   workflowCloseTimeMs = null,
   selectedEventId,
@@ -178,6 +196,7 @@ function setup({
   decodedPageUrlParams?: WorkflowPageTabContentParams;
   reachedEndOfAvailableHistory?: boolean;
   workflowCloseStatus?: WorkflowExecutionCloseStatus | null;
+  isWorkflowClosed?: boolean;
   workflowIsArchived?: boolean;
   workflowCloseTimeMs?: number | null;
   selectedEventId?: string;
@@ -202,6 +221,7 @@ function setup({
         decodedPageUrlParams={decodedPageUrlParams}
         reachedEndOfAvailableHistory={reachedEndOfAvailableHistory}
         workflowCloseStatus={workflowCloseStatus}
+        isWorkflowClosed={isWorkflowClosed}
         workflowIsArchived={workflowIsArchived}
         workflowCloseTimeMs={workflowCloseTimeMs}
         selectedEventId={selectedEventId}
