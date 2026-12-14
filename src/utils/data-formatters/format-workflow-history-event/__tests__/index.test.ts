@@ -3,7 +3,10 @@ import { ZodError } from 'zod';
 import { type HistoryEvent } from '@/__generated__/proto-ts/uber/cadence/api/v1/HistoryEvent';
 import logger from '@/utils/logger';
 import { allWorkflowEvents } from '@/views/workflow-history/__fixtures__/all-workflow-event-types';
-import { failWorkflowExecutionEvent } from '@/views/workflow-history/__fixtures__/workflow-history-single-events';
+import {
+  failWorkflowExecutionEvent,
+  startWorkflowExecutionEvent,
+} from '@/views/workflow-history/__fixtures__/workflow-history-single-events';
 
 import formatWorkflowHistoryEvent from '..';
 
@@ -125,6 +128,43 @@ describe('formatWorkflowHistoryEvent', () => {
     (_attributes, event) => {
       expect(formatWorkflowHistoryEvent(event)).toBe(null);
       expect(logger.warn).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each([
+    {
+      name: 'populated',
+      policy: { clusterAttribute: { scope: 'region', name: 'us-east' } },
+      expected: {
+        clusterAttributeScope: 'region',
+        clusterAttributeName: 'us-east',
+      },
+    },
+    {
+      name: 'absent',
+      policy: null,
+      expected: { clusterAttributeScope: null, clusterAttributeName: null },
+    },
+    {
+      name: 'partially populated',
+      policy: { clusterAttribute: { scope: 'region', name: '' } },
+      expected: { clusterAttributeScope: null, clusterAttributeName: null },
+    },
+  ])(
+    'should format a $name cluster attribute of a workflow start event',
+    ({ policy, expected }) => {
+      const event: HistoryEvent = {
+        ...startWorkflowExecutionEvent,
+        workflowExecutionStartedEventAttributes: {
+          ...startWorkflowExecutionEvent.workflowExecutionStartedEventAttributes,
+          activeClusterSelectionPolicy: policy,
+        },
+      };
+
+      const formatted = formatWorkflowHistoryEvent(event);
+
+      expect(formatted).toMatchObject(expected);
+      expect(formatted).not.toHaveProperty('activeClusterSelectionPolicy');
     }
   );
 });

@@ -1,5 +1,6 @@
 import { createElement } from 'react';
 
+import formatClusterAttribute from '@/utils/data-formatters/format-cluster-attribute';
 import formatDate from '@/utils/data-formatters/format-date';
 import CronScheduleWithDescription from '@/views/shared/cron-schedule-description/cron-schedule-description';
 import WorkflowHistoryEventDetailsTaskListLink from '@/views/shared/workflow-history-event-details-task-list-link/workflow-history-event-details-task-list-link';
@@ -140,6 +141,34 @@ const workflowSummaryDetailsConfig: WorkflowSummaryDetailsConfig[] = [
         });
       }
     },
+  },
+  {
+    key: 'clusterAttributeScope',
+    getLabel: () => 'Cluster attribute scope',
+    valueComponent: ({ firstEvent }) =>
+      formatClusterAttribute(
+        firstEvent?.workflowExecutionStartedEventAttributes
+          ?.activeClusterSelectionPolicy
+      )?.scope,
+    hide: ({ firstEvent }) =>
+      !formatClusterAttribute(
+        firstEvent?.workflowExecutionStartedEventAttributes
+          ?.activeClusterSelectionPolicy
+      ),
+  },
+  {
+    key: 'clusterAttributeName',
+    getLabel: () => 'Cluster attribute name',
+    valueComponent: ({ firstEvent }) =>
+      formatClusterAttribute(
+        firstEvent?.workflowExecutionStartedEventAttributes
+          ?.activeClusterSelectionPolicy
+      )?.name,
+    hide: ({ firstEvent }) =>
+      !formatClusterAttribute(
+        firstEvent?.workflowExecutionStartedEventAttributes
+          ?.activeClusterSelectionPolicy
+      ),
   },
   {
     key: 'parentWorkflow',
