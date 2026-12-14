@@ -1,5 +1,6 @@
 import parseGrpcTimestamp from '@/utils/datetime/parse-grpc-timestamp';
 
+import formatClusterAttribute from '../format-cluster-attribute';
 import formatDurationToSeconds from '../format-duration-to-seconds';
 import formatEnum from '../format-enum';
 import formatFailureDetails from '../format-failure-details';
@@ -15,6 +16,7 @@ import { type WorkflowExecutionStartedEvent } from './format-workflow-history-ev
 
 const formatWorkflowExecutionStartedEvent = ({
   workflowExecutionStartedEventAttributes: {
+    activeClusterSelectionPolicy,
     attempt,
     continuedExecutionRunId,
     continuedFailure,
@@ -46,6 +48,8 @@ const formatWorkflowExecutionStartedEvent = ({
     formatWorkflowCommonEventFields<'workflowExecutionStartedEventAttributes'>(
       eventFields
     );
+
+  const clusterAttribute = formatClusterAttribute(activeClusterSelectionPolicy);
 
   return {
     ...primaryCommonFields,
@@ -84,6 +88,8 @@ const formatWorkflowExecutionStartedEvent = ({
     retryPolicy: formatRetryPolicy(retryPolicy),
     identity: identity || null,
     initiator: formatEnum(initiator, 'CONTINUE_AS_NEW_INITIATOR'),
+    clusterAttributeScope: clusterAttribute?.scope ?? null,
+    clusterAttributeName: clusterAttribute?.name ?? null,
     header: formatPayloadMap(header, 'fields'),
     memo: formatPayloadMap(memo, 'fields'),
     searchAttributes: formatPayloadMap(searchAttributes, 'indexedFields'),

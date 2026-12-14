@@ -716,8 +716,9 @@ exports[`formatWorkflowHistoryEvent should format workflow workflowExecutionSign
 
 exports[`formatWorkflowHistoryEvent should format workflow workflowExecutionStartedEventAttributes to match snapshot 1`] = `
 {
-  "activeClusterSelectionPolicy": null,
   "attempt": null,
+  "clusterAttributeName": null,
+  "clusterAttributeScope": null,
   "continuedExecutionRunId": "e8565005-a234-4077-a917-6e5992ccbe4a",
   "continuedFailureDetails": null,
   "continuedFailureReason": null,
