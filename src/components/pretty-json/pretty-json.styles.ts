@@ -17,6 +17,8 @@ const cssStylesObj = {
   stringValue: {
     color: '#A964F7',
     wordBreak: 'break-all',
+    // Preserve line breaks and tabs in multi-line strings (e.g. stack traces)
+    whiteSpace: 'pre-wrap',
   },
   booleanValue: {
     color: '#FC823A',
